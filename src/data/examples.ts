@@ -3,11 +3,12 @@
 import { newCharacter, uid } from '../domain/factory'
 import type { Character, CharacterSpell, HouseAbility } from '../domain/types'
 
-/** Tabla de Fobias y Manías de la habilidad Horror Cósmico (homebrew de la mesa). */
+/** Tabla de Fobias y Manías (1d100), en el orden exacto del PDF del usuario. */
 export const FOBIAS_Y_MANIAS: string[] = [
   'Acrofobia: miedo a las alturas.',
   'Aerofobia: miedo a volar.',
   'Alectorofobia: miedo a las gallinas.',
+  'Horror Cósmico: «Soy el terror que asombra sus noches y la pesadilla de la que no pueden despertar».',
   'Androfobia: miedo a los hombres.',
   'Aracnofobia: miedo a las arañas.',
   'Arciarabdofobia: miedo a la magia arcana.',
@@ -57,7 +58,6 @@ export const FOBIAS_Y_MANIAS: string[] = [
   'Talasofobia: miedo al mar.',
   'Tapefobia: miedo a los cementerios o a ser enterrado vivo.',
   'Tempestofobia: miedo a las tormentas.',
-  'Teratofobia: miedo a los monstruos o criaturas deformes, como los seres de los mitos de Cthulhu.',
   'Xantofobia: miedo al color amarillo o a la palabra «amarillo».',
   'Ablutomanía: interés excesivo en la limpieza personal.',
   'Aboulomanía: indecisión patológica.',
@@ -103,12 +103,12 @@ export const FOBIAS_Y_MANIAS: string[] = [
   'Teomanía: creencia de ser un dios.',
   'Tiflomanía: ceguera patológica.',
   'Titilomanía: compulsión por rascarse.',
+  'Teratofobia: miedo a los monstruos o criaturas deformes, como los seres de los mitos de Cthulhu.',
   'Se repite la tirada y se agrega otra fobia o manía.',
 ]
 
 export const HORROR_COSMICO: HouseAbility = {
-  name: 'Horror Cósmico',
-  quote: 'Soy el terror que asombra sus noches y la pesadilla de la que no pueden despertar.',
+  name: 'Secuelas de Horror Cósmico (SHC)',
   description:
     'Secuelas de Horror Cósmico (SHC): cada vez que el Brujo obtiene un 20 natural en una tirada de ataque de un hechizo o truco, ' +
     'o cuando una criatura falla una tirada de salvación contra uno de sus Hechizos Lovecraftianos, gana una SHC.\n\n' +
@@ -117,7 +117,7 @@ export const HORROR_COSMICO: HouseAbility = {
     'con 3 SHC sería 17; con 4 SHC, 16.',
   // El jugador lleva la cuenta: la app solo la muestra (sin suma automática).
   counter: { label: 'SHC', value: 0, thresholdBase: 20, thresholdStep: 1, autoOnSpellAttack: false },
-  // 1d100: hay 99 entradas; el 100 también cuenta como «Se repite la tirada».
+  // 1d100: 100 entradas; la 100 es «Se repite la tirada».
   table: { title: 'Fobias y Manías', entries: FOBIAS_Y_MANIAS, die: 100 },
   results: [],
   extras: [

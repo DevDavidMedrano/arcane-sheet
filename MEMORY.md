@@ -28,8 +28,8 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   reglas, contador con umbral decreciente (auto +1 en ataques de conjuro), tabla para tirar, resultados y rasgos extra.
   Se muestra arriba en «Habilidades» y compacta en «Resumen».
 - **Eduard real** (`src/data/examples.ts`) cargado de `Desktop/Eduard/` (ficha PDF + pptx): Horror Cósmico (SHC manual,
-  Fobias y Manías 1d100, Cunning Profana). Migraciones `seedVersion` 2 (reemplaza el Eduard de ejemplo de la guía)
-  3 (repara Explosión Agonizante) y 4 (1d100 y SHC sin suma automática: el jugador lleva la cuenta).
+  Fobias y Manías 1d100 con 100 entradas numeradas como el PDF «pdf warlock Eduard 2-1.pptx.pdf», Cunning Profana). Migraciones `seedVersion` 2 (reemplaza el Eduard de ejemplo de la guía)
+  3 (repara Explosión Agonizante) 4 (1d100 y SHC sin suma automática: el jugador lleva la cuenta) y 5 (tabla corregida: la 4 es «Horror Cósmico», la 99 Teratofobia, la 100 «Se repite»).
 
 ## Estado (2026-12-04)
 

@@ -38,8 +38,16 @@ describe('Horror Cósmico (SHC)', () => {
     expect(tableEntry(h, 1)).toMatch(/^Acrofobia/)
     expect(isRerollEntry(tableEntry(h, FOBIAS_Y_MANIAS.length))).toBe(true)
     expect(tableDie(h)).toBe(100)
-    expect(isRerollEntry(tableEntry(h, 100))).toBe(true)
+    expect(h.table?.entries.length).toBe(100)
+    // numeración exacta del PDF del usuario
+    expect(tableEntry(h, 4)).toMatch(/^Horror Cósmico/)
+    expect(tableEntry(h, 5)).toMatch(/^Androfobia/)
+    expect(tableEntry(h, 54)).toMatch(/^Xantofobia/)
+    expect(tableEntry(h, 71)).toMatch(/^Coprolalia/)
     expect(tableEntry(h, 98)).toMatch(/^Titilomanía/)
+    expect(tableEntry(h, 99)).toMatch(/^Teratofobia/)
+    expect(isRerollEntry(tableEntry(h, 99))).toBe(false)
+    expect(isRerollEntry(tableEntry(h, 100))).toBe(true)
     expect(isRerollEntry('Pirofobia: miedo al fuego.')).toBe(false)
   })
   it('el descanso largo no reinicia las SHC', () => {

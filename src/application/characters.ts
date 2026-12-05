@@ -4,7 +4,7 @@ import { db } from '../infrastructure/db'
 import { duplicateCharacter, newCharacter } from '../domain/factory'
 import { recalcSlots } from '../domain/rules'
 import type { Character, RollEntry } from '../domain/types'
-import { AGONIZING, exampleEduard } from '../data/examples'
+import { AGONIZING, FOBIAS_Y_MANIAS, HORROR_COSMICO, exampleEduard } from '../data/examples'
 import { notify } from './toast'
 
 export const useCharacters = () =>
@@ -54,12 +54,13 @@ export async function seedExampleIfEmpty() {
   if (!seeded) {
     if ((await db.characters.count()) === 0) await db.characters.add(exampleEduard())
     await db.settings.put({ key: 'seeded', value: true })
-    await db.settings.put({ key: 'seedVersion', value: 4 })
+    await db.settings.put({ key: 'seedVersion', value: 5 })
     return
   }
   await upgradeExampleV2()
   await upgradeExampleV3()
   await upgradeExampleV4()
+  await upgradeExampleV5()
 }
 
 /**
@@ -91,7 +92,7 @@ async function upgradeExampleV3() {
   const v = (await db.settings.get('seedVersion'))?.value as number | undefined
   if ((v ?? 1) >= 3) return
   await db.transaction('rw', db.characters, db.settings, async () => {
-    const eds = await db.characters.filter(c => c.name === 'Eduard Bruen' && c.houseAbility?.name === 'Horror Cósmico').toArray()
+    const eds = await db.characters.filter(c => isEduardHouse(c)).toArray()
     for (const c of eds) {
       const spells = c.spells.map(s => s.libraryId === 'srd-eldritch-blast' && !s.override.damage ? { ...s, override: { ...s.override, damage: AGONIZING } } : s)
       await db.characters.put({ ...c, spells })
@@ -105,7 +106,7 @@ async function upgradeExampleV4() {
   const v = (await db.settings.get('seedVersion'))?.value as number | undefined
   if ((v ?? 1) >= 4) return
   await db.transaction('rw', db.characters, db.settings, async () => {
-    const eds = await db.characters.filter(c => c.name === 'Eduard Bruen' && c.houseAbility?.name === 'Horror Cósmico').toArray()
+    const eds = await db.characters.filter(c => isEduardHouse(c)).toArray()
     for (const c of eds) {
       const h = c.houseAbility!
       await db.characters.put({
@@ -118,6 +119,28 @@ async function upgradeExampleV4() {
       })
     }
     await db.settings.put({ key: 'seedVersion', value: 4 })
+  })
+}
+
+const isEduardHouse = (c: Character) =>
+  c.name === 'Eduard Bruen' && ['Horror Cósmico', HORROR_COSMICO.name].includes(c.houseAbility?.name ?? '')
+
+/**
+ * v5: tabla de Fobias y Manías corregida según el PDF numerado del usuario (100 entradas:
+ * la 4 es «Horror Cósmico», la 99 Teratofobia, la 100 «Se repite»). Conserva SHC y resultados.
+ */
+async function upgradeExampleV5() {
+  const v = (await db.settings.get('seedVersion'))?.value as number | undefined
+  if ((v ?? 1) >= 5) return
+  await db.transaction('rw', db.characters, db.settings, async () => {
+    for (const c of await db.characters.filter(isEduardHouse).toArray()) {
+      const h = c.houseAbility!
+      await db.characters.put({
+        ...c,
+        houseAbility: { ...h, name: HORROR_COSMICO.name, quote: undefined, table: { title: 'Fobias y Manías', entries: [...FOBIAS_Y_MANIAS], die: 100 } },
+      })
+    }
+    await db.settings.put({ key: 'seedVersion', value: 5 })
   })
 }
 
