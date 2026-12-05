@@ -40,17 +40,18 @@ dispositivo: *Configuración → Exportar todo / Importar JSON*.
   personaje no afecta a otros.
 - **Dados**: botón flotante, ventaja/desventaja, fórmulas (`2d6+3`, sin ejecutar código) e historial por personaje.
 
-## Publicar con contraseña (Cloudflare Pages)
+## Publicar con contraseña (GitHub Pages)
 
-El repositorio es público, pero el sitio se publica en Cloudflare Pages protegido con usuario y
-contraseña. La revisión la hace `functions/_middleware.ts` en el servidor de Cloudflare; la contraseña
-vive en una variable secreta de Cloudflare y **nunca** en el código.
+El repositorio es público y el sitio se publica en GitHub Pages **cifrado**: el workflow
+`.github/workflows/pages.yml` compila la app en un solo `index.html` (`npm run build:pages`), lo cifra con
+[StatiCrypt](https://github.com/robinmoisson/staticrypt) (AES + PBKDF2) usando el secreto `SITE_PASSWORD` y lo
+publica. Al abrir la página se pide la contraseña; con «Recordarme» no se vuelve a pedir en ese dispositivo.
 
-1. Cloudflare → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* → elige este repositorio.
-2. Build: comando `npm run build`, carpeta de salida `dist`.
-3. *Settings → Variables and Secrets*: `SITE_PASSWORD` (tipo **Secret**) y, opcional, `SITE_USER`.
-   Añade también `NODE_VERSION` = `22`.
-4. Vuelve a desplegar. Sin `SITE_PASSWORD` el sitio responde "Sitio cerrado" (falla segura).
+- La contraseña vive solo en *Settings → Secrets and variables → Actions → `SITE_PASSWORD`*; nunca en el código.
+- Para cambiarla: edita el secreto y vuelve a ejecutar el workflow (*Actions → Publicar en GitHub Pages → Run workflow*).
+- Sin el secreto, el workflow falla y no publica nada.
+- Limitación: el cifrado se resuelve en el navegador, así que una contraseña muy corta se podría adivinar probando
+  muchas. Como el código ya es público y los personajes se guardan en cada navegador, el riesgo es bajo.
 
 Cada `git push` a `main` vuelve a publicar automáticamente.
 
@@ -63,8 +64,7 @@ src/
   infrastructure/  IndexedDB (Dexie)
   application/     casos de uso: personajes, biblioteca, tiradas, ajustes, avisos
   presentation/    React: pantallas, pestañas de la ficha y componentes
-functions/         Cloudflare Pages Functions (contraseña del sitio)
-tests/             pruebas de las funciones de Cloudflare
+.github/workflows/ publicación cifrada en GitHub Pages
 ```
 
 Stack: React 19 + TypeScript + Tailwind CSS 4 + Vite + Dexie + vite-plugin-pwa. Se eligió

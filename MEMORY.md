@@ -19,9 +19,9 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   personaje guardan `libraryId` + `override` mínimo, para que editar uno no afecte a otros.
 - Nombres bilingües `{ es, en }`; el modo de visualización (ambos / español / inglés) está en Configuración.
 
-- **2026-12-04 — Publicación.** Repo **público** en GitHub; sitio en **Cloudflare Pages** con contraseña
-  (Basic Auth en `functions/_middleware.ts`, secreto `SITE_PASSWORD`). GitHub Pages descartado porque no
-  admite contraseña. Cada amigo guarda sus personajes en su navegador (no hay datos compartidos).
+- **2026-12-04 — Publicación.** Repo **público** en GitHub; sitio en **GitHub Pages cifrado con StatiCrypt** y una
+  contraseña sencilla (secreto `SITE_PASSWORD` de Actions). El usuario rechazó Cloudflare. Build `pages` = archivo único
+  (vite-plugin-singlefile, fuentes solo latinas) sin service worker. Cada amigo guarda sus personajes en su navegador.
 
 ## Estado (2026-12-04)
 
@@ -44,6 +44,7 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
 
 - El puerto 5173 lo ocupa otro proyecto (Barbería): Arcane Sheet usa 5180 (dev) y 5181 (preview), fijados en `vite.config.ts`.
 
+- En el login cifrado, el error de contraseña sale como alerta del navegador (plantilla de StatiCrypt).
 - Tailwind 4: las clases propias que se usan dentro de `@apply` (`btn`, `card`, `chip`...) deben declararse
   con `@utility`, no en `@layer components`.
 - Para probar en navegador sin instalar Chromium: `playwright-core` con

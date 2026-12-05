@@ -1,0 +1,63 @@
+# Compila la app en un único index.html, lo cifra con la contraseña del secreto
+# SITE_PASSWORD (StatiCrypt, AES + PBKDF2) y lo publica en GitHub Pages.
+# La contraseña NUNCA está en el repositorio. Sin el secreto, no se publica nada.
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # La sal no es secreta; fijarla mantiene válido "Recordarme" entre publicaciones.
+      STATICRYPT_SALT: 6f63924f14cc1f1dbf381c6cb1e1952c
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:pages
+      - name: Comprobar que existe la contraseña
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: |
+          if [ -z "$SITE_PASSWORD" ]; then
+            echo "::error::Falta el secreto SITE_PASSWORD (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Cifrar con la contraseña
+        env:
+          STATICRYPT_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: |
+          npx staticrypt dist/index.html -d site --salt "$STATICRYPT_SALT" -c false --short --remember 0             --template-title "Arcane Sheet"             --template-instructions "Fichas de D&D 2024. Escribe la contraseña que te pasó el DM."             --template-button "ENTRAR" --template-placeholder "Contraseña"             --template-remember "Recordarme en este dispositivo" --template-error "Contraseña incorrecta"             --template-toggle-show "Mostrar contraseña" --template-toggle-hide "Ocultar contraseña"             --template-color-primary "#B82025" --template-color-secondary "#171717"
+          cp dist/icon.svg site/
+          # Comprobación: el contenido de la app no debe quedar legible.
+          if grep -q "Explosión Sobrenatural" site/index.html; then echo "::error::La página no quedó cifrada"; exit 1; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

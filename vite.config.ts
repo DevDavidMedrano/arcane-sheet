@@ -2,19 +2,21 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { viteSingleFile } from 'vite-plugin-singlefile'
 
-export default defineConfig({
+// Modo "pages": todo en un único index.html (JS, CSS y fuentes incrustados) para cifrarlo
+// con StatiCrypt y publicarlo en GitHub Pages detrás de una contraseña.
+export default defineConfig(({ mode }) => ({
   base: './',
   // 5173 lo usa otro proyecto (Barbería)
   server: { port: 5180 },
   preview: { port: 5181 },
+  build: mode === 'pages' ? { assetsInlineLimit: Number.MAX_SAFE_INTEGER, cssCodeSplit: false } : undefined,
   plugins: [
     react(),
     tailwindcss(),
-    VitePWA({
+    mode === 'pages' ? viteSingleFile() : VitePWA({
       registerType: 'autoUpdate',
-      // el sitio va detrás de contraseña: el manifest debe pedirse con credenciales
-      useCredentials: true,
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Arcane Sheet — Fichas D&D 2024',
@@ -32,4 +34,4 @@ export default defineConfig({
     }),
   ],
   test: { environment: 'node' },
-})
+}))

@@ -14,5 +14,6 @@ Lee también `MEMORY.md` (estado, decisiones y pendientes) y `README.md` (uso y 
 - No copiar texto literal de 5e.tools ni de libros: resúmenes propios.
 - Verificar a 360/390/430 px sin scroll horizontal.
 - Repositorio git público en GitHub (`DevDavidMedrano/arcane-sheet`, rama `main`). Commits solo si el usuario lo pide.
-- Publicación: Cloudflare Pages con contraseña (`functions/_middleware.ts`, secreto `SITE_PASSWORD` en Cloudflare).
-  Nunca escribir contraseñas en el repo. No poner pruebas ni otros archivos dentro de `functions/` (cada archivo es una ruta).
+- Publicación: GitHub Pages **cifrado** con StatiCrypt vía `.github/workflows/pages.yml` (`npm run build:pages` = un solo
+  index.html con todo incrustado). Contraseña en el secreto de Actions `SITE_PASSWORD`; nunca en el repo. Sin Cloudflare
+  (decisión del usuario). Si se agregan assets nuevos, deben quedar incrustados en el index.html para quedar cifrados.
