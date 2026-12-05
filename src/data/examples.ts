@@ -137,6 +137,10 @@ const spell = (id: string, opts: Partial<CharacterSpell> = {}): CharacterSpell =
 const always = (id: string, note?: string): CharacterSpell =>
   spell(id, { alwaysPrepared: true, override: note ? { notes: note } : {} })
 
+/** Nota anterior, para actualizarla en personajes ya guardados (migración v6). */
+export const OLD_REVIEW_NOTE = 'Revisar con la ficha: el campo Clase dice "Explorador" y los Dados de Golpe "5, D8" (un Brujo 7 tiene 7d8). '
+export const NEW_REVIEW_NOTE = 'Brujo nivel 7 (confirmado): 7d8 Dados de Golpe. '
+
 export function exampleEduard(): Character {
   return newCharacter({
     name: 'Eduard Bruen',
@@ -158,7 +162,7 @@ export function exampleEduard(): Character {
     spellcastingAbility: 'cha',
     notes:
       'CA 16 = Armadura de Mago (13 + DES).\n\n' +
-      'Revisar con la ficha: el campo Clase dice "Explorador" y los Dados de Golpe "5, D8" (un Brujo 7 tiene 7d8). ' +
+      'Brujo nivel 7 (confirmado): 7d8 Dados de Golpe. ' +
       'Shillelagh: la ficha dice +7 / 1d8+4; con reglas 2024 a nivel 7 el dado es d10.',
     spells: [
       // Trucos de Brujo

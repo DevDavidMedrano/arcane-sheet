@@ -4,7 +4,7 @@ import { db } from '../infrastructure/db'
 import { duplicateCharacter, newCharacter } from '../domain/factory'
 import { recalcSlots } from '../domain/rules'
 import type { Character, RollEntry } from '../domain/types'
-import { AGONIZING, FOBIAS_Y_MANIAS, HORROR_COSMICO, exampleEduard } from '../data/examples'
+import { AGONIZING, FOBIAS_Y_MANIAS, HORROR_COSMICO, NEW_REVIEW_NOTE, OLD_REVIEW_NOTE, exampleEduard } from '../data/examples'
 import { notify } from './toast'
 
 export const useCharacters = () =>
@@ -54,13 +54,14 @@ export async function seedExampleIfEmpty() {
   if (!seeded) {
     if ((await db.characters.count()) === 0) await db.characters.add(exampleEduard())
     await db.settings.put({ key: 'seeded', value: true })
-    await db.settings.put({ key: 'seedVersion', value: 5 })
+    await db.settings.put({ key: 'seedVersion', value: 6 })
     return
   }
   await upgradeExampleV2()
   await upgradeExampleV3()
   await upgradeExampleV4()
   await upgradeExampleV5()
+  await upgradeExampleV6()
 }
 
 /**
@@ -141,6 +142,18 @@ async function upgradeExampleV5() {
       })
     }
     await db.settings.put({ key: 'seedVersion', value: 5 })
+  })
+}
+
+/** v6: el usuario confirmó Brujo nivel 7; se cambia la nota de "revisar" solo si sigue intacta. */
+async function upgradeExampleV6() {
+  const v = (await db.settings.get('seedVersion'))?.value as number | undefined
+  if ((v ?? 1) >= 6) return
+  await db.transaction('rw', db.characters, db.settings, async () => {
+    for (const c of await db.characters.filter(isEduardHouse).toArray()) {
+      if (c.notes.includes(OLD_REVIEW_NOTE)) await db.characters.put({ ...c, notes: c.notes.replace(OLD_REVIEW_NOTE, NEW_REVIEW_NOTE) })
+    }
+    await db.settings.put({ key: 'seedVersion', value: 6 })
   })
 }
 

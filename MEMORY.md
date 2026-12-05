@@ -29,7 +29,7 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   Se muestra arriba en «Habilidades» y compacta en «Resumen».
 - **Eduard real** (`src/data/examples.ts`) cargado de `Desktop/Eduard/` (ficha PDF + pptx): Horror Cósmico (SHC manual,
   Fobias y Manías 1d100 con 100 entradas numeradas como el PDF «pdf warlock Eduard 2-1.pptx.pdf», Cunning Profana). Migraciones `seedVersion` 2 (reemplaza el Eduard de ejemplo de la guía)
-  3 (repara Explosión Agonizante) 4 (1d100 y SHC sin suma automática: el jugador lleva la cuenta) y 5 (tabla corregida: la 4 es «Horror Cósmico», la 99 Teratofobia, la 100 «Se repite»).
+  3 (repara Explosión Agonizante) 4 (1d100 y SHC sin suma automática: el jugador lleva la cuenta) 5 (tabla corregida: la 4 es «Horror Cósmico», la 99 Teratofobia, la 100 «Se repite») y 6 (nota: Brujo 7 confirmado).
 
 ## Estado (2026-12-04)
 
@@ -41,8 +41,8 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
 
 ## Pendiente
 
-- Confirmar con el usuario/DM: cuándo se tira en Fobias y Manías; qué es «Conocimiento Prohibido»; la ficha dice
-  Clase "Explorador" y Dados de Golpe "5, D8"; percepción pasiva 10 (con SAB 13 sería 11).
+- Confirmar con el usuario: qué es «Conocimiento Prohibido»; percepción pasiva 10 en su ficha (con SAB 13 sería 11).
+- Confirmado por el usuario: Eduard es Brujo nivel 7 (7d8); él lleva la cuenta de SHC y decide cuándo tirar en la tabla.
 
 - Fase 3: importación de fichas PDF (en el menú «Más» aparece como pendiente).
 - Fase 4: backend/sincronización, cuentas, offline completo.
