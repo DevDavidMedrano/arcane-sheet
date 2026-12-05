@@ -13,4 +13,6 @@ Lee también `MEMORY.md` (estado, decisiones y pendientes) y `README.md` (uso y 
 - Asignaciones de biblioteca = `libraryId` + `override` mínimo (`diffOverride`). Nunca copiar el registro completo.
 - No copiar texto literal de 5e.tools ni de libros: resúmenes propios.
 - Verificar a 360/390/430 px sin scroll horizontal.
-- No es repositorio git.
+- Repositorio git público en GitHub (`DevDavidMedrano/arcane-sheet`, rama `main`). Commits solo si el usuario lo pide.
+- Publicación: Cloudflare Pages con contraseña (`functions/_middleware.ts`, secreto `SITE_PASSWORD` en Cloudflare).
+  Nunca escribir contraseñas en el repo. No poner pruebas ni otros archivos dentro de `functions/` (cada archivo es una ruta).

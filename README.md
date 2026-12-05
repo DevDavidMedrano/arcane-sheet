@@ -40,6 +40,20 @@ dispositivo: *Configuración → Exportar todo / Importar JSON*.
   personaje no afecta a otros.
 - **Dados**: botón flotante, ventaja/desventaja, fórmulas (`2d6+3`, sin ejecutar código) e historial por personaje.
 
+## Publicar con contraseña (Cloudflare Pages)
+
+El repositorio es público, pero el sitio se publica en Cloudflare Pages protegido con usuario y
+contraseña. La revisión la hace `functions/_middleware.ts` en el servidor de Cloudflare; la contraseña
+vive en una variable secreta de Cloudflare y **nunca** en el código.
+
+1. Cloudflare → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* → elige este repositorio.
+2. Build: comando `npm run build`, carpeta de salida `dist`.
+3. *Settings → Variables and Secrets*: `SITE_PASSWORD` (tipo **Secret**) y, opcional, `SITE_USER`.
+   Añade también `NODE_VERSION` = `22`.
+4. Vuelve a desplegar. Sin `SITE_PASSWORD` el sitio responde "Sitio cerrado" (falla segura).
+
+Cada `git push` a `main` vuelve a publicar automáticamente.
+
 ## Arquitectura
 
 ```
@@ -49,6 +63,8 @@ src/
   infrastructure/  IndexedDB (Dexie)
   application/     casos de uso: personajes, biblioteca, tiradas, ajustes, avisos
   presentation/    React: pantallas, pestañas de la ficha y componentes
+functions/         Cloudflare Pages Functions (contraseña del sitio)
+tests/             pruebas de las funciones de Cloudflare
 ```
 
 Stack: React 19 + TypeScript + Tailwind CSS 4 + Vite + Dexie + vite-plugin-pwa. Se eligió

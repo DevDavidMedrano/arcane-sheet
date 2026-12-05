@@ -13,6 +13,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // el sitio va detrás de contraseña: el manifest debe pedirse con credenciales
+      useCredentials: true,
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Arcane Sheet — Fichas D&D 2024',

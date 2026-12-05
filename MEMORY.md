@@ -19,6 +19,10 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   personaje guardan `libraryId` + `override` mínimo, para que editar uno no afecte a otros.
 - Nombres bilingües `{ es, en }`; el modo de visualización (ambos / español / inglés) está en Configuración.
 
+- **2026-12-04 — Publicación.** Repo **público** en GitHub; sitio en **Cloudflare Pages** con contraseña
+  (Basic Auth en `functions/_middleware.ts`, secreto `SITE_PASSWORD`). GitHub Pages descartado porque no
+  admite contraseña. Cada amigo guarda sus personajes en su navegador (no hay datos compartidos).
+
 ## Estado (2026-12-04)
 
 - Hecho: Fase 1 completa y gran parte de la Fase 2 de la guía (PG, ranuras normales y de pacto,
