@@ -4,7 +4,7 @@ import { db } from '../infrastructure/db'
 import { duplicateCharacter, newCharacter } from '../domain/factory'
 import { recalcSlots } from '../domain/rules'
 import type { Character, RollEntry } from '../domain/types'
-import { exampleEduard } from '../data/examples'
+import { AGONIZING, exampleEduard } from '../data/examples'
 import { notify } from './toast'
 
 export const useCharacters = () =>
@@ -51,15 +51,52 @@ export async function removeCharacter(id: string) {
 
 export async function seedExampleIfEmpty() {
   const seeded = await db.settings.get('seeded')
-  if (seeded) return
-  if ((await db.characters.count()) === 0) await db.characters.add(exampleEduard())
-  await db.settings.put({ key: 'seeded', value: true })
+  if (!seeded) {
+    if ((await db.characters.count()) === 0) await db.characters.add(exampleEduard())
+    await db.settings.put({ key: 'seeded', value: true })
+    await db.settings.put({ key: 'seedVersion', value: 3 })
+    return
+  }
+  await upgradeExampleV2()
+  await upgradeExampleV3()
+}
+
+/**
+ * v2: el Eduard de ejemplo de la guía (campaña "Campaña de ejemplo") se reemplaza una sola vez
+ * por el Eduard real del usuario (ficha PDF + presentación), conservando su id.
+ * No toca personajes creados por el usuario ni copias renombradas.
+ */
+async function upgradeExampleV2() {
+  const v = (await db.settings.get('seedVersion'))?.value as number | undefined
+  if ((v ?? 1) >= 2) return
+  await db.transaction('rw', db.characters, db.settings, async () => {
+    const olds = await db.characters.filter(c => c.name === 'Eduard Bruen' && c.campaign === 'Campaña de ejemplo').toArray()
+    for (const old of olds) {
+      const fresh = exampleEduard()
+      await db.characters.put({ ...fresh, id: old.id, portrait: old.portrait, createdAt: old.createdAt })
+    }
+    await db.settings.put({ key: 'seedVersion', value: 2 })
+  })
 }
 
 export async function addExample() {
   const c = exampleEduard()
   await db.characters.add(c)
   return c.id
+}
+
+/** v3: repara Explosión Agonizante (+CAR al daño) en el Eduard migrado en v2. */
+async function upgradeExampleV3() {
+  const v = (await db.settings.get('seedVersion'))?.value as number | undefined
+  if ((v ?? 1) >= 3) return
+  await db.transaction('rw', db.characters, db.settings, async () => {
+    const eds = await db.characters.filter(c => c.name === 'Eduard Bruen' && c.houseAbility?.name === 'Horror Cósmico').toArray()
+    for (const c of eds) {
+      const spells = c.spells.map(s => s.libraryId === 'srd-eldritch-blast' && !s.override.damage ? { ...s, override: { ...s.override, damage: AGONIZING } } : s)
+      await db.characters.put({ ...c, spells })
+    }
+    await db.settings.put({ key: 'seedVersion', value: 3 })
+  })
 }
 
 // ----- Exportar / importar JSON -----

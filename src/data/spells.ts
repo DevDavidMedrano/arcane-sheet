@@ -86,6 +86,9 @@ export const SPELLS: Spell[] = [
   sp({ id: 'druidcraft', es: 'Druidismo', en: 'Druidcraft', lvl: 0, school: 'transmutation', cls: 'D', range: '30 pies', dur: 'Instantánea', vsm: 'VS',
     desc: 'Susurras a los espíritus de la naturaleza: predices el tiempo de las próximas 24 horas, haces florecer una flor o abrirse una semilla, creas un efecto sensorial inofensivo, o enciendes o apagas una vela o fogata pequeña.' }),
 
+  sp({ id: 'mind-sliver', es: 'Astilla Mental', en: 'Mind Sliver', lvl: 0, school: 'enchantment', cls: 'SKW', range: '60 pies', dur: '1 asalto', vsm: 'V', save: 'int', dmg: ['1d6', 'psíquico'], onSave: 'Sin daño', scale: CD, higher: TRUCO, src: 'PHB 2024',
+    desc: 'Clavas una astilla de poder psíquico en la mente de una criatura que veas. Debe superar una salvación de Inteligencia o recibe 1d6 de daño psíquico y resta 1d4 a la siguiente tirada de salvación que haga antes del final de tu siguiente turno.' }),
+
   // ---------------- Nivel 1 ----------------
   sp({ id: 'armor-of-agathys', es: 'Armadura de Agathys', en: 'Armor of Agathys', lvl: 1, school: 'abjuration', cls: 'K', time: 'Acción adicional', range: 'Personal', dur: '1 hora', vsm: 'VSM', mat: 'un trozo de vidrio azul', dmg: ['5', 'frío'], scale: slot('5'),
     higher: 'Los PG temporales y el daño de frío aumentan 5 por cada nivel de ranura por encima de 1 (ranura 4: 20 PG temporales y 20 de frío).',
@@ -138,6 +141,17 @@ export const SPELLS: Spell[] = [
     higher: '+1d8 por cada nivel de ranura por encima de 1.',
     desc: 'Una onda de fuerza atronadora. Cada criatura en un cubo de 15 pies que se origina en ti hace una salvación de Constitución: si falla, recibe 2d8 de daño de trueno y es empujada 10 pies. Se oye a 300 pies.' }),
 
+  sp({ id: 'comprehend-languages', es: 'Comprender Idiomas', en: 'Comprehend Languages', lvl: 1, school: 'divination', cls: 'BSKW', range: 'Personal', dur: '1 hora', ritual: true, vsm: 'VSM', mat: 'una pizca de hollín y sal',
+    desc: 'Entiendes el significado literal de cualquier idioma hablado o de señas que percibas, y de cualquier texto escrito que toques (aprox. 1 minuto por página). No descifra símbolos ni mensajes secretos.' }),
+  sp({ id: 'dissonant-whispers', es: 'Susurros Disonantes', en: 'Dissonant Whispers', lvl: 1, school: 'enchantment', cls: 'B', range: '60 pies', dur: 'Instantánea', vsm: 'V', save: 'wis', dmg: ['3d6', 'psíquico'], onSave: 'Mitad de daño y no huye', scale: slot('1d6'), src: 'PHB 2024',
+    higher: '+1d6 por cada nivel de ranura por encima de 1.',
+    desc: 'Una melodía discordante resuena en la mente de una criatura. Hace una salvación de Sabiduría: si falla, recibe 3d6 de daño psíquico y debe usar de inmediato su reacción, si la tiene, para alejarse de ti todo lo posible por la ruta más segura. Si tiene éxito, recibe la mitad.' }),
+  sp({ id: 'speak-with-animals', es: 'Hablar con los Animales', en: 'Speak with Animals', lvl: 1, school: 'divination', cls: 'BDKR', range: 'Personal', dur: '10 minutos', ritual: true, vsm: 'VS',
+    desc: 'Puedes entender a las Bestias y comunicarte verbalmente con ellas, y usar con ellas las opciones de la acción de Influir. Suelen saber poco más allá de su supervivencia, pero pueden hablarte de lugares y monstruos cercanos que hayan percibido en el último día.' }),
+  sp({ id: 'tashas-hideous-laughter', es: 'Risa Horrible de Tasha', en: "Tasha's Hideous Laughter", lvl: 1, school: 'enchantment', cls: 'BKW', range: '30 pies', dur: 'Concentración, hasta 1 minuto', conc: true, vsm: 'VSM', mat: 'una tarta y una pluma', save: 'wis', src: 'PHB 2024',
+    higher: 'Una criatura adicional por cada nivel de ranura por encima de 1.',
+    desc: 'Una criatura que veas hace una salvación de Sabiduría; si falla, queda Derribada e Incapacitada mientras dure, riendo sin control, y no puede levantarse por sí misma. Repite la salvación al final de cada uno de sus turnos y cada vez que recibe daño (con ventaja si es por daño); con un éxito, termina.' }),
+
   // ---------------- Nivel 2 ----------------
   sp({ id: 'darkness', es: 'Oscuridad', en: 'Darkness', lvl: 2, school: 'evocation', cls: 'SKW', range: '60 pies', area: 'Esfera de 15 pies de radio', dur: 'Concentración, hasta 10 minutos', conc: true, vsm: 'VM', mat: 'pelo de murciélago y un trozo de carbón',
     desc: 'Oscuridad mágica llena una esfera de 15 pies de radio. La visión en la oscuridad no la atraviesa y la luz no mágica no la ilumina. Puedes centrarla en un objeto que sostengas o que nadie lleve.' }),
@@ -162,6 +176,11 @@ export const SPELLS: Spell[] = [
     desc: 'Creas un arma espectral flotante. Al lanzarlo puedes hacer un ataque de conjuro cuerpo a cuerpo contra una criatura a 5 pies del arma (1d8 + modificador de lanzamiento de daño de fuerza). Como acción adicional en turnos posteriores, puedes moverla 20 pies y repetir el ataque.' }),
   sp({ id: 'suggestion', es: 'Sugestión', en: 'Suggestion', lvl: 2, school: 'enchantment', cls: 'BSKW', range: '30 pies', dur: 'Concentración, hasta 8 horas', conc: true, vsm: 'VM', mat: 'una gota de miel', save: 'wis',
     desc: 'Sugieres un curso de acción (25 palabras como máximo) que suene razonable. El objetivo debe superar una salvación de Sabiduría o queda Hechizado y sigue la sugerencia lo mejor que puede. Termina si tú o tus aliados lo dañáis.' }),
+
+  sp({ id: 'detect-thoughts', es: 'Detectar Pensamientos', en: 'Detect Thoughts', lvl: 2, school: 'divination', cls: 'BSKW', range: 'Personal', dur: 'Concentración, hasta 1 minuto', conc: true, vsm: 'VSM', mat: '1 pieza de cobre', save: 'wis',
+    desc: 'Sentir pensamientos: notas mentes pensantes a 30 pies (lo bloquean 1 pie de piedra, 1 pulgada de metal o plomo). Leer pensamientos: aprendes lo que más ocupa la mente de una criatura a 30 pies. Con la acción de Magia puedes profundizar: el objetivo hace una salvación de Sabiduría; si falla, conoces su razonamiento, emociones y algo importante para él. Puede intentar expulsarte con una prueba de INT (Conocimiento Arcano) contra tu CD.' }),
+  sp({ id: 'phantasmal-force', es: 'Fuerza Fantasmal', en: 'Phantasmal Force', lvl: 2, school: 'illusion', cls: 'BSKW', range: '60 pies', dur: 'Concentración, hasta 1 minuto', conc: true, vsm: 'VSM', mat: 'un trozo de lana', save: 'int', dmg: ['2d8', 'psíquico'],
+    desc: 'Una criatura hace una salvación de Inteligencia; si falla, creas en su mente un fantasma (cubo de 10 pies como máximo) que solo ella percibe y que trata como real. Con la acción de Estudio puede descubrirlo (INT (Investigación) contra tu CD). Si el fantasma es peligroso, puede hacerle 2d8 de daño psíquico en cada uno de tus turnos si está en él o a 5 pies.' }),
 
   // ---------------- Nivel 3 ----------------
   sp({ id: 'counterspell', es: 'Contraconjuro', en: 'Counterspell', lvl: 3, school: 'abjuration', cls: 'SKW', time: 'Reacción, al ver a una criatura a 60 pies lanzar un conjuro', range: '60 pies', dur: 'Instantánea', vsm: 'S', save: 'con',
@@ -191,6 +210,15 @@ export const SPELLS: Spell[] = [
     higher: '+1d8 por cada nivel de ranura por encima de 3.',
     desc: 'Espíritus protectores revolotean a tu alrededor en una emanación de 15 pies. Las criaturas que designes tienen la velocidad reducida a la mitad en ella. Cuando entra o termina su turno allí, hace una salvación de Sabiduría: 3d8 de daño (radiante si eres bueno o neutral, necrótico si eres malvado) o la mitad si tiene éxito.' }),
 
+  sp({ id: 'clairvoyance', es: 'Clarividencia', en: 'Clairvoyance', lvl: 3, school: 'divination', cls: 'BCSKW', time: '10 minutos', range: '1 milla', dur: 'Concentración, hasta 10 minutos', conc: true, vsm: 'VSM', mat: 'un foco de al menos 100 po (un cuerno enjoyado o un ojo de cristal)', cost: 100,
+    desc: 'Creas un sensor invisible e invulnerable en un lugar que conozcas o en un lugar obvio aunque desconocido (tras una puerta, una esquina…). Eliges ver u oír a través de él; con una acción adicional cambias de sentido. Quien vea lo invisible percibe un orbe luminoso del tamaño de tu puño.' }),
+  sp({ id: 'gaseous-form', es: 'Forma Gaseosa', en: 'Gaseous Form', lvl: 3, school: 'transmutation', cls: 'SKW', range: 'Toque', dur: 'Concentración, hasta 1 hora', conc: true, vsm: 'VSM', mat: 'un poco de gasa',
+    higher: 'Una criatura adicional por cada nivel de ranura por encima de 3.',
+    desc: 'Una criatura voluntaria y su equipo se vuelven niebla: solo puede moverse volando a 10 pies, flota, atraviesa rendijas y ocupa espacios de otras criaturas. Tiene resistencia a daño contundente, perforante y cortante, inmunidad a Derribado y ventaja en salvaciones de FUE, DES y CON. No puede hablar, manipular objetos, atacar ni lanzar conjuros.' }),
+  sp({ id: 'magic-circle', es: 'Círculo Mágico', en: 'Magic Circle', lvl: 3, school: 'abjuration', cls: 'CKPW', time: '1 minuto', range: '10 pies', area: 'Cilindro de 10 pies de radio y 20 de alto', dur: '1 hora', vsm: 'VSM', mat: 'sal y polvo de plata de al menos 100 po, que el conjuro consume', cost: 100, consumed: true,
+    higher: 'La duración aumenta 1 hora por cada nivel de ranura por encima de 3.',
+    desc: 'Eliges Celestiales, Elementales, Feéricos, Infernales o No muertos. Esas criaturas no pueden entrar voluntariamente al cilindro por medios no mágicos (teletransportarse dentro exige una salvación de Carisma), tienen desventaja al atacar a quien esté dentro y no pueden poseer, Hechizar ni Asustar a quien esté dentro. Puedes invertirlo para encerrarlas.' }),
+
   // ---------------- Nivel 4 ----------------
   sp({ id: 'banishment', es: 'Destierro', en: 'Banishment', lvl: 4, school: 'abjuration', cls: 'CPSKW', range: '30 pies', dur: 'Concentración, hasta 1 minuto', conc: true, vsm: 'VSM', mat: 'un objeto desagradable para el objetivo', save: 'cha',
     higher: 'Un objetivo adicional por cada nivel de ranura por encima de 4.',
@@ -210,6 +238,13 @@ export const SPELLS: Spell[] = [
   sp({ id: 'wall-of-fire', es: 'Muro de Fuego', en: 'Wall of Fire', lvl: 4, school: 'evocation', cls: 'DSW', range: '120 pies', dur: 'Concentración, hasta 1 minuto', conc: true, vsm: 'VSM', mat: 'un trozo de carbón', save: 'dex', dmg: ['5d8', 'fuego'], onSave: 'Mitad de daño', scale: slot('1d8'),
     higher: '+1d8 por cada nivel de ranura por encima de 4.',
     desc: 'Creas un muro de fuego (hasta 60 pies de largo o un anillo de 20 pies de diámetro, 20 de alto, 1 de grosor). Al aparecer, las criaturas en él hacen una salvación de Destreza: 5d8 de daño de fuego o la mitad. Un lado elegido inflige 5d8 a quien termine su turno a 10 pies o dentro.' }),
+
+  sp({ id: 'charm-monster', es: 'Hechizar Monstruo', en: 'Charm Monster', lvl: 4, school: 'enchantment', cls: 'BDSKW', range: '30 pies', dur: '1 hora', vsm: 'VS', save: 'wis', src: 'PHB 2024',
+    higher: 'Una criatura adicional por cada nivel de ranura por encima de 4.',
+    desc: 'Una criatura que veas hace una salvación de Sabiduría (con ventaja si tú o tus aliados la estáis combatiendo). Si falla, queda Hechizada y es Amistosa contigo hasta que termine o la dañéis. Al terminar, sabe que fue hechizada.' }),
+  sp({ id: 'confusion', es: 'Confusión', en: 'Confusion', lvl: 4, school: 'enchantment', cls: 'BDSW', range: '90 pies', area: 'Esfera de 10 pies de radio', dur: 'Concentración, hasta 1 minuto', conc: true, vsm: 'VSM', mat: 'tres cáscaras de nuez', save: 'wis',
+    higher: 'El radio aumenta 5 pies por cada nivel de ranura por encima de 4.',
+    desc: 'Cada criatura en la esfera hace una salvación de Sabiduría; si falla, no puede usar acciones adicionales ni reacciones y al inicio de cada turno tira 1d10: 1 se mueve en dirección aleatoria (1d4) sin actuar; 2-6 no se mueve ni actúa; 7-8 ataca cuerpo a cuerpo a una criatura aleatoria a su alcance; 9-10 actúa con normalidad. Repite la salvación al final de cada turno.' }),
 
   // ---------------- Nivel 5 ----------------
   sp({ id: 'cone-of-cold', es: 'Cono de Frío', en: 'Cone of Cold', lvl: 5, school: 'evocation', cls: 'DSW', range: 'Personal', area: 'Cono de 60 pies', dur: 'Instantánea', vsm: 'VSM', mat: 'un pequeño cono de cristal o vidrio', save: 'con', dmg: ['8d8', 'frío'], onSave: 'Mitad de daño', scale: slot('1d8'),

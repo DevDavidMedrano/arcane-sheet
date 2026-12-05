@@ -199,7 +199,7 @@ function MagicResources() {
 }
 
 function SpellDetail({ cs, s, onClose }: { cs: CharacterSpell; s: Spell; onClose: () => void }) {
-  const { c, lib, update, rollD20, rollDamage } = useSheet()
+  const { c, lib, update, rollSpellAttack, rollDamage } = useSheet()
   const [edit, setEdit] = useState(false)
   const [remove, setRemove] = useState(false)
   const opts = castableSlots(c, s.level)
@@ -250,7 +250,7 @@ function SpellDetail({ cs, s, onClose }: { cs: CharacterSpell; s: Spell; onClose
             </label>
           )}
           <div className="flex flex-wrap gap-2">
-            {s.attack && <button className="btn-dark flex-1" onClick={() => rollD20(`Ataque: ${s.name.es}`, d20(atk))}>Ataque {fmtMod(atk)}</button>}
+            {s.attack && <button className="btn-dark flex-1" onClick={() => rollSpellAttack(`Ataque: ${s.name.es}`, d20(atk))}>Ataque {fmtMod(atk)}</button>}
             {dmg && <button className="btn-ghost flex-1" onClick={() => rollDamage(`Daño: ${s.name.es}`, dmg.formula)}>Daño {dmg.beams > 1 ? `${dmg.beams}× ` : ''}{dmg.formula}</button>}
             {dmg && s.attack && <button className="btn-ghost flex-1" onClick={() => rollDamage(`Crítico: ${s.name.es}`, dmg.formula, true)}>Crítico</button>}
             {heal && <button className="btn-ghost flex-1" onClick={() => rollDamage(`Curación: ${s.name.es}`, heal)}>Curar {heal}</button>}

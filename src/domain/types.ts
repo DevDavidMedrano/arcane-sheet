@@ -184,6 +184,39 @@ export interface Familiar {
   notes: string
 }
 
+/**
+ * Habilidad especial de la casa (homebrew de la mesa): cada personaje tiene una.
+ * Es genérica: nombre, cita, reglas, un contador opcional con umbral que baja,
+ * una tabla para tirar (p. ej. fobias/manías), resultados obtenidos y rasgos extra.
+ */
+export interface HouseCounter {
+  label: string // "SHC"
+  value: number
+  /** Umbral para ganar uno nuevo: base − paso × valor (p. ej. 20 − SHC). Vacío = sin umbral. */
+  thresholdBase?: number
+  thresholdStep?: number
+  /** Si una tirada de ataque de conjuro saca un natural ≥ umbral, suma 1 automáticamente. */
+  autoOnSpellAttack?: boolean
+}
+
+export interface HouseTableResult {
+  id: string
+  roll: number
+  text: string
+  at: number
+}
+
+export interface HouseAbility {
+  name: string
+  quote?: string
+  description: string
+  counter?: HouseCounter
+  table?: { title: string; entries: string[] }
+  results: HouseTableResult[]
+  extras: { name: string; description: string }[]
+  notes?: string
+}
+
 export interface Coins {
   cp: number
   sp: number
@@ -229,6 +262,7 @@ export interface Character {
   items: CharacterItem[]
   coins: Coins
   familiar?: Familiar
+  houseAbility?: HouseAbility
   notes: string
   archived: boolean
   createdAt: number

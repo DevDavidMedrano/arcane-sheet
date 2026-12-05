@@ -10,6 +10,7 @@ import { notify } from '../../../application/toast'
 import { Confirm, Empty, FilterChip, KV, Name, Pips, Prose, SearchBox, Sheet, Stepper } from '../../components/ui'
 import { LibraryPicker, RecordEditor, matches } from '../../components/library-ui'
 import { RECOVERY_NAMES } from '../../components/forms'
+import { HouseAbilityPanel } from '../../components/HouseAbility'
 
 const ORDER: FeatureCategory[] = ['classFeature', 'subclassFeature', 'invocation', 'feat', 'species', 'background', 'other']
 
@@ -30,6 +31,7 @@ export function FeaturesTab() {
 
   return (
     <div className="space-y-4">
+      <HouseAbilityPanel />
       <div className="flex gap-2">
         <div className="flex-1"><SearchBox value={q} onChange={setQ} placeholder="Buscar rasgo, dote o invocación…" /></div>
         <button className="btn-primary px-3" onClick={() => setPicker(true)} aria-label="Añadir rasgo"><Plus size={20} /><span className="hidden sm:inline">Añadir</span></button>

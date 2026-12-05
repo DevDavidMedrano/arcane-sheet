@@ -23,6 +23,14 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   contraseña sencilla (secreto `SITE_PASSWORD` de Actions). El usuario rechazó Cloudflare. Build `pages` = archivo único
   (vite-plugin-singlefile, fuentes solo latinas) sin service worker. Cada amigo guarda sus personajes en su navegador.
 
+- **2026-12-04 — Habilidad especial de la casa.** Cada personaje de la mesa tiene UNA habilidad homebrew
+  (`Character.houseAbility`, reglas en `src/domain/house.ts`, UI en `components/HouseAbility.tsx`): nombre, cita,
+  reglas, contador con umbral decreciente (auto +1 en ataques de conjuro), tabla para tirar, resultados y rasgos extra.
+  Se muestra arriba en «Habilidades» y compacta en «Resumen».
+- **Eduard real** (`src/data/examples.ts`) cargado de `Desktop/Eduard/` (ficha PDF + pptx): Horror Cósmico (SHC,
+  Fobias y Manías 1d99, Cunning Profana). Migraciones `seedVersion` 2 (reemplaza el Eduard de ejemplo de la guía)
+  y 3 (repara Explosión Agonizante).
+
 ## Estado (2026-12-04)
 
 - Hecho: Fase 1 completa y gran parte de la Fase 2 de la guía (PG, ranuras normales y de pacto,
@@ -32,6 +40,9 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
 - Personaje de ejemplo: Eduard Bruen (Humano, Brujo 7, Gran Antiguo) se crea en la primera carga.
 
 ## Pendiente
+
+- Confirmar con el usuario/DM: cuándo se tira en Fobias y Manías; qué es «Conocimiento Prohibido»; la ficha dice
+  Clase "Explorador" y Dados de Golpe "5, D8"; percepción pasiva 10 (con SAB 13 sería 11).
 
 - Fase 3: importación de fichas PDF (en el menú «Más» aparece como pendiente).
 - Fase 4: backend/sincronización, cuentas, offline completo.

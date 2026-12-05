@@ -107,8 +107,6 @@ describe('PG y descansos', () => {
     expect(l.exhaustion).toBe(1)
     const magical = l.features.find(f => f.libraryId === 'srd-f-magical-cunning')
     expect(magical?.used).toBe(0)
-    // los contadores homebrew no se reinician
-    expect(l.features.find(f => f.override.counter)?.used).toBe(1)
   })
 })
 

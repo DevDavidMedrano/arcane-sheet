@@ -14,12 +14,14 @@ import { d20 } from '../../../application/roller'
 import { roll } from '../../../domain/dice'
 import { notify } from '../../../application/toast'
 import { Confirm, Name, Sheet, Stepper } from '../../components/ui'
+import { HouseAbilityCompact } from '../../components/HouseAbility'
 
 export function SummaryTab() {
   return (
     <div className="space-y-4">
       <HitPoints />
       <CombatStats />
+      <HouseAbilityCompact />
       <Abilities />
       <div className="grid items-start gap-4 md:grid-cols-2">
         <Saves />
@@ -295,7 +297,7 @@ function Skills() {
 
 // ---------------- Acciones rápidas ----------------
 function QuickActions() {
-  const { c, lib, rollD20, rollDamage } = useSheet()
+  const { c, lib, rollD20, rollDamage, rollSpellAttack } = useSheet()
   const ex = exhaustionPenalty(c)
   const weapons = c.weapons.filter(w => w.equipped).map(cw => {
     const w = resolveWeapon(lib, cw)
@@ -338,7 +340,7 @@ function QuickActions() {
               <span className="text-xs text-ink-soft">{s.range} · {d.beams > 1 ? `${d.beams} × ` : ''}{d.formula} {d.type}</span>
             </div>
             {s.attack ? (
-              <button className="btn-dark min-h-10 w-16 px-2" onClick={() => rollD20(`Ataque: ${s.name.es}`, d20(atk + ex))}>{fmtMod(atk + ex)}</button>
+              <button className="btn-dark min-h-10 w-16 px-2" onClick={() => rollSpellAttack(`Ataque: ${s.name.es}`, d20(atk + ex))}>{fmtMod(atk + ex)}</button>
             ) : (
               <span className="flex min-h-10 w-16 items-center justify-center rounded-lg border border-charcoal text-xs font-semibold">CD {dc ?? '—'}</span>
             )}

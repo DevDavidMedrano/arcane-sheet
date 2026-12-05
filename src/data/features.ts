@@ -33,6 +33,9 @@ export const FEATURES: Feature[] = [
   f({ id: 'srd-f-pact-magic', name: { es: 'Magia de Pacto', en: 'Pact Magic' }, category: 'classFeature', className: 'Brujo', levelRequired: 1, recovery: 'none', source: 'SRD 5.2',
     description: 'Tus ranuras de Magia de pacto son todas del mismo nivel y se recuperan con un descanso corto o largo. Usas Carisma como atributo de lanzamiento.' }),
 
+  f({ id: 'srd-f-eldritch-invocations', name: { es: 'Invocaciones Sobrenaturales', en: 'Eldritch Invocations' }, category: 'classFeature', className: 'Brujo', levelRequired: 1, source: 'SRD 5.2',
+    description: 'Obtienes invocaciones: fragmentos de conocimiento prohibido que otorgan habilidades mágicas permanentes. Debes cumplir sus requisitos. Al subir de nivel de Brujo puedes cambiar una por otra válida, salvo que sea requisito de otra. El número aumenta según la tabla del Brujo.' }),
+
   // ----- Brujo: Gran Antiguo -----
   f({ id: 'phb-f-awakened-mind', name: { es: 'Mente Despertada', en: 'Awakened Mind' }, category: 'subclassFeature', className: 'Brujo', subclass: 'Patrón Gran Antiguo', levelRequired: 3, range: 'Millas iguales a tu mod. de Carisma', duration: 'Minutos iguales a tu nivel de Brujo', activation: 'Acción adicional',
     description: 'Formas un vínculo telepático con una criatura que veas a 30 pies. Podéis hablar telepáticamente mientras estéis a una distancia en millas igual a tu modificador de Carisma (mínimo 1). No necesitáis compartir idioma.' }),
@@ -40,6 +43,9 @@ export const FEATURES: Feature[] = [
     description: 'Al lanzar un conjuro de Brujo que haga daño, puedes cambiar el tipo de daño a psíquico. Al lanzar un conjuro de Encantamiento o Ilusión de Brujo, puedes hacerlo sin componentes verbales ni somáticos.' }),
   f({ id: 'phb-f-clairvoyant-combatant', name: { es: 'Combatiente Clarividente', en: 'Clairvoyant Combatant' }, category: 'subclassFeature', className: 'Brujo', subclass: 'Patrón Gran Antiguo', levelRequired: 6, save: 'SAB', usesMax: 1, recovery: 'short',
     description: 'Al formar el vínculo de Mente despertada, puedes forzar a la criatura a hacer una salvación de Sabiduría. Si falla, mientras dure el vínculo tiene desventaja en ataques contra ti y tú tienes ventaja en ataques contra ella. Una vez por descanso corto o largo, o gastando una ranura de Magia de pacto.' }),
+
+  f({ id: 'phb-f-goo-spells', name: { es: 'Conjuros del Gran Antiguo', en: 'Great Old One Spells' }, category: 'subclassFeature', className: 'Brujo', subclass: 'Patrón Gran Antiguo', levelRequired: 3,
+    description: 'Siempre tienes preparados: nivel 3 de Brujo: Detectar pensamientos, Susurros disonantes, Fuerza fantasmal, Risa horrible de Tasha; nivel 5: Clarividencia, Hambre de Hadar; nivel 7: Confusión, Invocar aberración; nivel 9: Modificar recuerdo, Telequinesis. No cuentan para tu límite de conjuros preparados.' }),
 
   // ----- Invocaciones sobrenaturales -----
   f({ id: 'phb-i-pact-tome', name: { es: 'Pacto del Tomo', en: 'Pact of the Tome' }, category: 'invocation', className: 'Brujo', levelRequired: 1,
@@ -86,6 +92,10 @@ export const FEATURES: Feature[] = [
   // ----- Especie -----
   f({ id: 'phb-sp-resourceful', name: { es: 'Ingenioso', en: 'Resourceful' }, category: 'species', className: 'Humano',
     description: 'Obtienes Inspiración heroica cada vez que terminas un descanso largo.' }),
+  f({ id: 'phb-sp-skillful', name: { es: 'Hábil', en: 'Skillful' }, category: 'species', className: 'Humano',
+    description: 'Obtienes competencia en una habilidad de tu elección.' }),
+  f({ id: 'phb-sp-versatile', name: { es: 'Versátil', en: 'Versatile' }, category: 'species', className: 'Humano',
+    description: 'Obtienes una dote de origen de tu elección.' }),
   f({ id: 'phb-sp-relentless', name: { es: 'Aguante Implacable', en: 'Relentless Endurance' }, category: 'species', className: 'Orco', usesMax: 1, recovery: 'long',
     description: 'Cuando quedas a 0 PG sin morir en el acto, puedes pasar a 1 PG. Una vez por descanso largo.' }),
 ]

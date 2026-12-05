@@ -38,7 +38,7 @@ export async function doRoll(req: RollRequest) {
     at: Date.now(),
   }
   if (req.characterId) await logRoll(entry)
-  return entry
+  return { ...entry, natural: r.natural }
 }
 
 export const d20 = (mod: number) => `1d20${mod >= 0 ? '+' : ''}${mod}`
