@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { counterThreshold, isRerollEntry, onSpellAttackNatural, tableEntry } from './house'
+import { counterThreshold, isRerollEntry, onSpellAttackNatural, tableDie, tableEntry } from './house'
 import { exampleEduard, FOBIAS_Y_MANIAS } from '../data/examples'
 import { skillBonus, saveBonus, longRest } from './rules'
 import { SPELLS } from '../data/spells'
@@ -15,8 +15,12 @@ describe('Horror Cósmico (SHC)', () => {
     expect(counterThreshold({ ...k, value: 40 })).toBe(2)
     expect(counterThreshold({ label: 'x', value: 3 })).toBeUndefined()
   })
-  it('un ataque de conjuro con natural ≥ umbral suma una SHC', () => {
-    const e = exampleEduard()
+  it('Eduard: el jugador lleva la cuenta (sin suma automática)', () => {
+    expect(onSpellAttackNatural(exampleEduard(), 20).gained).toBe(false)
+  })
+  it('con suma automática activada, natural ≥ umbral suma una SHC', () => {
+    const base = exampleEduard()
+    const e = { ...base, houseAbility: { ...base.houseAbility!, counter: { ...base.houseAbility!.counter!, autoOnSpellAttack: true } } }
     expect(onSpellAttackNatural(e, 19).gained).toBe(false)
     const a = onSpellAttackNatural(e, 20)
     expect(a.gained).toBe(true)
@@ -33,6 +37,9 @@ describe('Horror Cósmico (SHC)', () => {
     expect(h.table?.entries.length).toBe(FOBIAS_Y_MANIAS.length)
     expect(tableEntry(h, 1)).toMatch(/^Acrofobia/)
     expect(isRerollEntry(tableEntry(h, FOBIAS_Y_MANIAS.length))).toBe(true)
+    expect(tableDie(h)).toBe(100)
+    expect(isRerollEntry(tableEntry(h, 100))).toBe(true)
+    expect(tableEntry(h, 98)).toMatch(/^Titilomanía/)
     expect(isRerollEntry('Pirofobia: miedo al fuego.')).toBe(false)
   })
   it('el descanso largo no reinicia las SHC', () => {

@@ -27,9 +27,9 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   (`Character.houseAbility`, reglas en `src/domain/house.ts`, UI en `components/HouseAbility.tsx`): nombre, cita,
   reglas, contador con umbral decreciente (auto +1 en ataques de conjuro), tabla para tirar, resultados y rasgos extra.
   Se muestra arriba en «Habilidades» y compacta en «Resumen».
-- **Eduard real** (`src/data/examples.ts`) cargado de `Desktop/Eduard/` (ficha PDF + pptx): Horror Cósmico (SHC,
-  Fobias y Manías 1d99, Cunning Profana). Migraciones `seedVersion` 2 (reemplaza el Eduard de ejemplo de la guía)
-  y 3 (repara Explosión Agonizante).
+- **Eduard real** (`src/data/examples.ts`) cargado de `Desktop/Eduard/` (ficha PDF + pptx): Horror Cósmico (SHC manual,
+  Fobias y Manías 1d100, Cunning Profana). Migraciones `seedVersion` 2 (reemplaza el Eduard de ejemplo de la guía)
+  3 (repara Explosión Agonizante) y 4 (1d100 y SHC sin suma automática: el jugador lleva la cuenta).
 
 ## Estado (2026-12-04)
 

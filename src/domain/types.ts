@@ -211,7 +211,8 @@ export interface HouseAbility {
   quote?: string
   description: string
   counter?: HouseCounter
-  table?: { title: string; entries: string[] }
+  /** die: caras del dado (p. ej. 100). Si sale más que el número de entradas, cuenta la última. */
+  table?: { title: string; entries: string[]; die?: number }
   results: HouseTableResult[]
   extras: { name: string; description: string }[]
   notes?: string

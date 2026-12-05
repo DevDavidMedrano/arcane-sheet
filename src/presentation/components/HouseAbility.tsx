@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Dices, Eye, Minus, Pencil, Plus, Skull, Trash2, X } from 'lucide-react'
 import { useSheet } from '../context'
-import { counterThreshold, emptyHouseAbility, isRerollEntry, tableEntry } from '../../domain/house'
+import { counterThreshold, emptyHouseAbility, isRerollEntry, tableDie, tableEntry } from '../../domain/house'
 import { roll } from '../../domain/dice'
 import { uid } from '../../domain/factory'
 import type { Character, HouseAbility } from '../../domain/types'
@@ -88,13 +88,14 @@ export function HouseAbilityPanel() {
   const k = h.counter
   const th = counterThreshold(k)
   const entries = h.table?.entries.filter(Boolean) ?? []
+  const die = tableDie(h)
   const rollTable = async () => {
     if (!entries.length) return
-    const r = roll(`1d${entries.length}`)
+    const r = roll(`1d${die}`)
     if (!r) return
     const text = tableEntry(h, r.total) ?? ''
-    setPending({ roll: r.total, text, die: entries.length })
-    await logRoll({ id: uid(), characterId: c.id, label: `${h.table!.title}`, formula: `1d${entries.length}`, detail: text, total: r.total, at: Date.now() })
+    setPending({ roll: r.total, text, die })
+    await logRoll({ id: uid(), characterId: c.id, label: `${h.table!.title}`, formula: `1d${die}`, detail: text, total: r.total, at: Date.now() })
   }
   const keep = () => {
     if (!pending) return
@@ -141,7 +142,7 @@ export function HouseAbilityPanel() {
               <p className="section-title">{h.table.title}</p>
               <div className="flex gap-2">
                 <button className="btn-ghost min-h-10 px-3 text-sm" onClick={() => setShowTable(true)}><Eye size={16} />Ver tabla</button>
-                <button className="btn-dark min-h-10 px-3 text-sm" onClick={rollTable}><Dices size={16} />Tirar 1d{entries.length}</button>
+                <button className="btn-dark min-h-10 px-3 text-sm" onClick={rollTable}><Dices size={16} />Tirar 1d{die}</button>
               </div>
             </div>
 
@@ -180,11 +181,11 @@ export function HouseAbilityPanel() {
         {h.notes && <p className="rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm"><b>Notas:</b> {h.notes}</p>}
       </div>
 
-      <Sheet open={showTable} onClose={() => setShowTable(false)} title={`${h.table?.title} (1d${entries.length})`}>
+      <Sheet open={showTable} onClose={() => setShowTable(false)} title={`${h.table?.title} (1d${die})`}>
         <ol className="divide-y divide-gold/20">
           {entries.map((e, i) => (
             <li key={i} className="flex gap-3 py-1.5 text-sm">
-              <span className="w-8 shrink-0 text-right font-semibold text-crimson">{i + 1}</span><span>{e}</span>
+              <span className="w-14 shrink-0 text-right font-semibold text-crimson">{i === entries.length - 1 && die > entries.length ? `${i + 1}–${die}` : i + 1}</span><span>{e}</span>
             </li>
           ))}
         </ol>
@@ -206,7 +207,7 @@ export function HouseAbilityEditor({ open, onClose }: { open: boolean; onClose: 
 
   const save = () => {
     const entries = entriesText.split('\n').map(s => s.trim()).filter(Boolean)
-    const table = d.table && entries.length ? { title: d.table.title || 'Tabla', entries } : undefined
+    const table = d.table && entries.length ? { title: d.table.title || 'Tabla', entries, die: d.table.die } : undefined
     update(x => ({ ...x, houseAbility: { ...d, name: d.name.trim(), table } }))
     onClose()
   }
@@ -259,7 +260,9 @@ export function HouseAbilityEditor({ open, onClose }: { open: boolean; onClose: 
               <Field label={`Entradas, una por línea (${entriesText.split('\n').filter(s => s.trim()).length})`}>
                 <textarea className="w-full font-mono text-sm" rows={8} value={entriesText} onChange={e => setEntriesText(e.target.value)} />
               </Field>
-              <p className="text-xs text-ink-soft">Se tira 1dN, donde N es el número de entradas. Una entrada que diga «Se repite la tirada…» pide tirar otra vez.</p>
+              <Field label="Dado (vacío = uno por entrada)"><input type="number" min={1} className="w-full" value={d.table.die ?? ''} placeholder={`1d${entriesText.split('\n').filter(s => s.trim()).length || 'N'}`}
+                onChange={e => p('table', { ...d.table!, die: e.target.value ? Math.max(1, Number(e.target.value)) : undefined })} /></Field>
+              <p className="text-xs text-ink-soft">Si el dado es mayor que las entradas, los números sobrantes usan la última. Una entrada que diga «Se repite la tirada…» pide tirar otra vez.</p>
             </>
           )}
         </fieldset>

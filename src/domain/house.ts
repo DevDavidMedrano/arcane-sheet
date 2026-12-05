@@ -25,8 +25,14 @@ export function onSpellAttackNatural(c: Character, natural: number | undefined):
   return { c: { ...c, houseAbility: { ...h, counter: { ...k, value: k.value + 1 } } }, gained: true }
 }
 
-/** Entrada de la tabla para un resultado 1..N. */
-export const tableEntry = (h: HouseAbility, roll: number) => h.table?.entries[roll - 1]
+/** Caras del dado de la tabla: el indicado o, si no, una por entrada. */
+export const tableDie = (h: HouseAbility) => Math.max(1, h.table?.die || h.table?.entries.length || 1)
+
+/** Entrada para un resultado 1..dado. Si el dado es mayor que la lista, los sobrantes usan la última entrada. */
+export function tableEntry(h: HouseAbility, roll: number) {
+  const e = h.table?.entries ?? []
+  return e.length ? e[Math.min(roll, e.length) - 1] : undefined
+}
 
 /** "Se repite la tirada y se agrega otra…": la entrada indica tirar de nuevo. */
 export const isRerollEntry = (text: string | undefined) => !!text && /se repite la tirada|vuelve a tirar|tira de nuevo/i.test(text)

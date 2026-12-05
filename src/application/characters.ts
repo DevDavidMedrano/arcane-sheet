@@ -54,11 +54,12 @@ export async function seedExampleIfEmpty() {
   if (!seeded) {
     if ((await db.characters.count()) === 0) await db.characters.add(exampleEduard())
     await db.settings.put({ key: 'seeded', value: true })
-    await db.settings.put({ key: 'seedVersion', value: 3 })
+    await db.settings.put({ key: 'seedVersion', value: 4 })
     return
   }
   await upgradeExampleV2()
   await upgradeExampleV3()
+  await upgradeExampleV4()
 }
 
 /**
@@ -96,6 +97,27 @@ async function upgradeExampleV3() {
       await db.characters.put({ ...c, spells })
     }
     await db.settings.put({ key: 'seedVersion', value: 3 })
+  })
+}
+
+/** v4: Fobias y Manías con 1d100 y SHC sin suma automática (el jugador lleva la cuenta). */
+async function upgradeExampleV4() {
+  const v = (await db.settings.get('seedVersion'))?.value as number | undefined
+  if ((v ?? 1) >= 4) return
+  await db.transaction('rw', db.characters, db.settings, async () => {
+    const eds = await db.characters.filter(c => c.name === 'Eduard Bruen' && c.houseAbility?.name === 'Horror Cósmico').toArray()
+    for (const c of eds) {
+      const h = c.houseAbility!
+      await db.characters.put({
+        ...c,
+        houseAbility: {
+          ...h,
+          counter: h.counter && { ...h.counter, autoOnSpellAttack: false },
+          table: h.table && { ...h.table, die: h.table.die ?? 100 },
+        },
+      })
+    }
+    await db.settings.put({ key: 'seedVersion', value: 4 })
   })
 }
 

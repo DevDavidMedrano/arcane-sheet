@@ -115,8 +115,10 @@ export const HORROR_COSMICO: HouseAbility = {
     'Efecto acumulativo: por cada SHC acumulada, se reduce en 1 el número necesario en el dado para ganar una nueva SHC ' +
     'al hacer una tirada de ataque con un hechizo que pueda generarlas. Ejemplo: con 2 SHC el valor baja de 20 a 18; ' +
     'con 3 SHC sería 17; con 4 SHC, 16.',
-  counter: { label: 'SHC', value: 0, thresholdBase: 20, thresholdStep: 1, autoOnSpellAttack: true },
-  table: { title: 'Fobias y Manías', entries: FOBIAS_Y_MANIAS },
+  // El jugador lleva la cuenta: la app solo la muestra (sin suma automática).
+  counter: { label: 'SHC', value: 0, thresholdBase: 20, thresholdStep: 1, autoOnSpellAttack: false },
+  // 1d100: hay 99 entradas; el 100 también cuenta como «Se repite la tirada».
+  table: { title: 'Fobias y Manías', entries: FOBIAS_Y_MANIAS, die: 100 },
   results: [],
   extras: [
     {
@@ -124,7 +126,7 @@ export const HORROR_COSMICO: HouseAbility = {
       description: 'Tu habilidad Astucia Mágica (Magical Cunning) ahora te otorga el doble de espacios de conjuro. Además, su tiempo de lanzamiento cambia a 1 acción.',
     },
   ],
-  notes: 'Pendiente de confirmar con el DM: cuándo se tira en la tabla de Fobias y Manías y qué es «Conocimiento Prohibido».',
+  notes: 'Las SHC y las tiradas en la tabla las lleva el jugador. Pendiente: qué es «Conocimiento Prohibido».',
 }
 
 /** Explosión Agonizante: suma CAR al daño de Explosión Sobrenatural. */
