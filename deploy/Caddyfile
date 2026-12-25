@@ -1,0 +1,14 @@
+# SITE_ADDRESS: "http://192.168.1.27" para probar en casa, o "tu-subdominio.duckdns.org"
+# para internet (Caddy saca y renueva el certificado HTTPS solo).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy app:8080
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+}

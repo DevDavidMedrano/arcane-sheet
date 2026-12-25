@@ -31,6 +31,13 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   Fobias y Manías 1d100 con 100 entradas numeradas como el PDF «pdf warlock Eduard 2-1.pptx.pdf», Cunning Profana). Migraciones `seedVersion` 2 (reemplaza el Eduard de ejemplo de la guía)
   3 (repara Explosión Agonizante) 4 (1d100 y SHC sin suma automática: el jugador lleva la cuenta) 5 (tabla corregida: la 4 es «Horror Cósmico», la 99 Teratofobia, la 100 «Se repite») y 6 (nota: Brujo 7 confirmado).
 
+- **2026-12-24 — Servidor de la mesa.** El usuario quiere que los personajes de sus amigos se guarden en su servidor
+  de casa. Eligió **abrir a internet** (DuckDNS + puertos 80/443 en el módem + HTTPS con Caddy) y **una contraseña compartida**
+  (todos ven y editan todo). Implementado: API Hono + SQLite en `server/`, sincronización con IndexedDB local
+  (pendientes + sondeo cada 10 s, gana el último), respaldo diario. Desplegado en `~/arcane-sheet` del servidor; primero
+  solo en la red de casa (http://192.168.1.27). Falta confirmar que el módem no
+  está detrás de CGNAT. En modo servidor no se crea el Eduard de ejemplo: el usuario debe exportar su Eduard desde GitHub Pages e importarlo.
+
 ## Estado (2026-12-04)
 
 - Hecho: Fase 1 completa y gran parte de la Fase 2 de la guía (PG, ranuras normales y de pacto,
@@ -51,6 +58,10 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
 - Ampliar catálogo: más hechizos, subclases, objetos mágicos.
 - El bundle JS pasa de 500 kB (aviso de Vite); se puede dividir con `import()` si hace falta.
 
+- Servidor: falta que el usuario cree el subdominio DuckDNS, abra 80/443 en el módem hacia 192.168.1.27 y pase el
+  token; después poner SITE_ADDRESS=<sub>.duckdns.org, COOKIE_SECURE=1 y `docker compose --profile internet up -d`.
+  Decidir si se retira la versión de GitHub Pages (dos sitios con datos distintos confunden).
+
 ## Trucos aprendidos
 
 - El puerto 5173 lo ocupa otro proyecto (Barbería): Arcane Sheet usa 5180 (dev) y 5181 (preview), fijados en `vite.config.ts`.
@@ -60,3 +71,5 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   con `@utility`, no en `@layer components`.
 - Para probar en navegador sin instalar Chromium: `playwright-core` con
   `executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'`.
+- Probar sincronización: dos contextos de navegador (playwright-core + Edge) contra `npm start` local; comprobar que
+  la revisión del servidor sube exactamente una vez por cambio (sin "ecos" de lo bajado).

@@ -8,14 +8,19 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -b",
-    "build:pages": "tsc -b && vite build --mode pages"
+    "typecheck": "tsc -b && tsc -p server/tsconfig.json",
+    "build:pages": "tsc -b && vite build --mode pages",
+    "build:server": "tsc -b && tsc -p server/tsconfig.json && vite build --mode server",
+    "dev:server": "vite --mode server",
+    "start": "node server/index.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",
+    "@hono/node-server": "^2.2.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "hono": "^5.0.5",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -23,6 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -33,5 +39,8 @@
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

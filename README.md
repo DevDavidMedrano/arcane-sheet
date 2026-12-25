@@ -16,8 +16,12 @@ Basada en la guía `../inf/Arcane_Sheet_Guia_Desarrollo_Mobile_First.pdf` (Fase 
 & "C:\Program Files\nodejs\npm.cmd" run preview    # sirve dist/
 ```
 
-Los datos se guardan **solo en el navegador** (IndexedDB). Para respaldarlos o pasarlos a otro
-dispositivo: *Configuración → Exportar todo / Importar JSON*.
+Hay dos formas de usarla:
+
+- **Solo navegador** (`npm run build`, y la versión de GitHub Pages): los datos viven en IndexedDB de cada
+  navegador. Respaldo: *Configuración → Exportar todo / Importar JSON*.
+- **Con servidor** (`npm run build:server` + `npm start`): los personajes de la mesa se guardan en el servidor
+  (SQLite) y se sincronizan entre todos los jugadores. Ver «Servidor de la mesa».
 
 ## Qué incluye
 
@@ -55,21 +59,48 @@ publica. Al abrir la página se pide la contraseña; con «Recordarme» no se vu
 
 Cada `git push` a `main` vuelve a publicar automáticamente.
 
+## Servidor de la mesa (Docker)
+
+`server/` es una API pequeña (Hono + `node:sqlite`, Node 24 la ejecuta sin compilar) que sirve la app compilada en
+modo `server` y guarda personajes y registros propios de la biblioteca como documentos JSON con revisión global.
+
+- **Entrada:** una contraseña compartida (`APP_PASSWORD`). La sesión es una cookie HttpOnly firmada (HMAC con
+  `SESSION_SECRET`) que dura 180 días; cambiar la contraseña cierra todas las sesiones. Máx. 10 intentos fallidos
+  por IP cada 15 min.
+- **Sincronización** (`src/infrastructure/sync.ts`): IndexedDB sigue siendo la copia local (funciona sin conexión).
+  Los hooks de Dexie marcan cada cambio local como pendiente y se sube; cada 10 s (y al volver a la pestaña)
+  se bajan los cambios de los demás. Conflictos: gana el último que guarda (documento completo). Las tiradas y
+  los ajustes no se sincronizan.
+- **Respaldos:** al arrancar y cada 24 h en `/data/backups` (se conservan 14).
+
+Despliegue (`deploy/`): `docker compose` con la app, Caddy (HTTPS automático) y un actualizador de DuckDNS.
+
+```bash
+cd deploy
+cp .env.example .env    # llenar contraseña, secreto y dirección; nunca se versiona
+docker compose up -d --build                       # en casa: SITE_ADDRESS=http://IP
+docker compose --profile internet up -d --build    # internet: dominio DuckDNS + puertos 80/443 abiertos en el módem
+```
+
+Desarrollo: `APP_PASSWORD=x SESSION_SECRET=<32+ caracteres> COOKIE_SECURE=0 npm start` (puerto 8080) y
+`npm run dev:server` (Vite con proxy de `/api`).
+
 ## Arquitectura
 
 ```
 src/
   domain/          entidades y reglas puras (sin React ni BD) + pruebas
   data/            catálogo 2024: clases, especies, trasfondos, hechizos, armas, rasgos, ejemplo Eduard
-  infrastructure/  IndexedDB (Dexie)
+  infrastructure/  IndexedDB (Dexie) y sincronización con el servidor
+server/            API (Hono + SQLite), sesión con contraseña compartida + pruebas
+deploy/            docker compose + Caddy + DuckDNS para el servidor de casa
   application/     casos de uso: personajes, biblioteca, tiradas, ajustes, avisos
   presentation/    React: pantallas, pestañas de la ficha y componentes
 .github/workflows/ publicación cifrada en GitHub Pages
 ```
 
-Stack: React 19 + TypeScript + Tailwind CSS 4 + Vite + Dexie + vite-plugin-pwa. Se eligió
-**solo frontend** en lugar del FastAPI + PostgreSQL de la guía; la capa `application/` es el punto
-donde se conectaría una API más adelante.
+Stack: React 19 + TypeScript + Tailwind CSS 4 + Vite + Dexie + vite-plugin-pwa; servidor opcional con Hono +
+SQLite. Se eligió esto en lugar del FastAPI + PostgreSQL de la guía.
 
 ## Contenido y licencias
 

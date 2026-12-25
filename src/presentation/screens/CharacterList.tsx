@@ -7,6 +7,8 @@ import { totalLevel } from '../../domain/rules'
 import type { Character } from '../../domain/types'
 import { Confirm, Empty } from '../components/ui'
 import { Portrait } from '../components/Portrait'
+import { SyncBadge } from '../components/AuthGate'
+import { SERVER_MODE } from '../../infrastructure/sync'
 
 export function classSummary(c: Character) {
   return c.classes
@@ -51,6 +53,7 @@ export function CharacterList() {
         title="Arcane Sheet"
         right={
           <>
+            {SERVER_MODE && <SyncBadge />}
             <Link to="/biblioteca" className="btn-icon text-parchment hover:bg-white/10" aria-label="Biblioteca"><BookOpen size={20} /></Link>
             <Link to="/ajustes" className="btn-icon text-parchment hover:bg-white/10" aria-label="Configuración"><Settings size={20} /></Link>
           </>
@@ -59,7 +62,7 @@ export function CharacterList() {
       <main className="mx-auto max-w-3xl px-4 pb-28 pt-5">
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-bold">Mis personajes</h2>
+            <h2 className="text-2xl font-bold">{SERVER_MODE ? 'Personajes de la mesa' : 'Mis personajes'}</h2>
             <p className="text-sm text-ink-soft">D&D 5.5e · reglas 2024</p>
           </div>
           {archivedCount > 0 && (
@@ -122,7 +125,7 @@ export function CharacterList() {
       <Confirm
         open={!!toDelete}
         title="Eliminar personaje"
-        text={<>Se borrará <b>{toDelete?.name}</b> con todos sus datos e historial de tiradas. No se puede deshacer.</>}
+        text={<>Se borrará <b>{toDelete?.name}</b> con todos sus datos e historial de tiradas{SERVER_MODE ? ' para todos los jugadores de la mesa' : ''}. No se puede deshacer.</>}
         onConfirm={() => toDelete && removeCharacter(toDelete.id)}
         onClose={() => setToDelete(null)}
       />

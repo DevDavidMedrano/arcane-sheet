@@ -6,10 +6,11 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // Modo "pages": todo en un único index.html (JS, CSS y fuentes incrustados) para cifrarlo
 // con StatiCrypt y publicarlo en GitHub Pages detrás de una contraseña.
+// Modo "server": la app sincroniza con la API de server/ (en desarrollo, proxy a localhost:8080).
 export default defineConfig(({ mode }) => ({
   base: './',
   // 5173 lo usa otro proyecto (Barbería)
-  server: { port: 5180 },
+  server: { port: 5180, proxy: mode === 'server' ? { '/api': 'http://localhost:8080' } : undefined },
   preview: { port: 5181 },
   build: mode === 'pages' ? { assetsInlineLimit: Number.MAX_SAFE_INTEGER, cssCodeSplit: false } : undefined,
   plugins: [
@@ -17,6 +18,7 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     mode === 'pages' ? viteSingleFile() : VitePWA({
       registerType: 'autoUpdate',
+      workbox: { navigateFallbackDenylist: [/^\/api\//] },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Arcane Sheet — Fichas D&D 2024',
@@ -33,5 +35,5 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ],
-  test: { environment: 'node' },
+  test: { environment: 'node', include: ['src/**/*.test.ts', 'server/**/*.test.ts'] },
 }))

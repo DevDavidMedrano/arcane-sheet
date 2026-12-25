@@ -1,0 +1,47 @@
+# Arcane Sheet en el servidor de casa: app (API + SQLite) detrás de Caddy (HTTPS automático)
+# y un actualizador de DuckDNS. Configuración en deploy/.env (ver .env.example; no se versiona).
+name: arcane
+
+services:
+  app:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - arcane-data:/data
+    # Sin puertos publicados: solo Caddy llega a la app.
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  duckdns:
+    image: alpine:3.22
+    restart: unless-stopped
+    env_file: .env
+    profiles: [internet]
+    command:
+      - sh
+      - -c
+      - |
+        while :; do
+          echo "$$(date -Iseconds) $$(wget -qO- "https://www.duckdns.org/update?domains=$${DUCKDNS_SUBDOMAIN}&token=$${DUCKDNS_TOKEN}&ip=")"
+          sleep 300
+        done
+
+volumes:
+  arcane-data:
+  caddy-data:
+  caddy-config:

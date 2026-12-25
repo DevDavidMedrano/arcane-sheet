@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Download, Upload, UserPlus } from 'lucide-react'
+import { Download, LogOut, Upload, UserPlus } from 'lucide-react'
 import { setSetting, useSettings, type NameMode } from '../../application/settings'
 import { addExample, exportAll, importFile } from '../../application/characters'
 import { notify } from '../../application/toast'
 import { TopBar } from './CharacterList'
+import { SERVER_MODE, clearLocalData, logout, pendingCount } from '../../infrastructure/sync'
 
 export function SettingsScreen() {
   const { nameMode } = useSettings()
@@ -58,7 +59,11 @@ export function SettingsScreen() {
 
         <section className="card space-y-3 p-4">
           <h2 className="section-title">Copia de seguridad</h2>
-          <p className="text-sm text-ink-soft">Los datos se guardan solo en este navegador. Exporta un archivo JSON para respaldarlos o pasarlos a otro dispositivo.</p>
+          <p className="text-sm text-ink-soft">
+            {SERVER_MODE
+              ? 'Los personajes se guardan en el servidor de la mesa (con respaldo diario). Para traer personajes de otra copia de Arcane Sheet, expórtalos allá e impórtalos aquí: se suben solos.'
+              : 'Los datos se guardan solo en este navegador. Exporta un archivo JSON para respaldarlos o pasarlos a otro dispositivo.'}
+          </p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-dark" onClick={doExport}><Download size={18} />Exportar todo</button>
             <button className="btn-ghost" disabled={busy} onClick={() => fileRef.current?.click()}><Upload size={18} />Importar JSON</button>
@@ -71,6 +76,25 @@ export function SettingsScreen() {
           <p className="text-sm text-ink-soft">Añade otra copia del personaje de ejemplo de la guía (Eduard Bruen, Brujo 7 del Gran Antiguo).</p>
           <button className="btn-ghost" onClick={async () => { const id = await addExample(); nav(`/p/${id}/resumen`) }}><UserPlus size={18} />Añadir ejemplo</button>
         </section>
+
+        {SERVER_MODE && (
+          <section className="card space-y-3 p-4">
+            <h2 className="section-title">Sesión</h2>
+            <p className="text-sm text-ink-soft">Cerrar sesión borra la copia guardada en este navegador; los personajes siguen en el servidor.</p>
+            <button
+              className="btn-ghost"
+              onClick={async () => {
+                const n = pendingCount()
+                if (n && !window.confirm(`Hay ${n} cambios que aún no llegan al servidor y se perderán. ¿Cerrar sesión de todos modos?`)) return
+                await logout()
+                await clearLocalData()
+                window.location.reload()
+              }}
+            >
+              <LogOut size={18} />Cerrar sesión
+            </button>
+          </section>
+        )}
 
         <section className="space-y-1 px-1 text-xs text-ink-soft">
           <p>Arcane Sheet · reglas D&D 5.5e (2024). Contenido base resumido del SRD 5.2 (CC BY 4.0) y referencias al Player's Handbook 2024.</p>
