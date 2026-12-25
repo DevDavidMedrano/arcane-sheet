@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ABILITY_NAMES, CLASSES, DAMAGE_TYPES, FEATURE_CATEGORIES, MASTERIES, SCHOOLS } from '../../data/rules2024'
+import { ABILITY_NAMES, CLASSES, DAMAGE_TYPES, FEATURE_CATEGORIES, FEAT_TYPES, MASTERIES, SCHOOLS } from '../../data/rules2024'
 import { WEAPON_CATEGORY_NAMES } from '../../data/weapons'
 import { ABILITIES, type Ability, type Edition, type Feature, type FeatureCategory, type Item, type Recovery, type Spell, type SpellScaling, type Weapon, type WeaponCategory, type WeaponMastery } from '../../domain/types'
 import { isValidFormula } from '../../domain/dice'
@@ -242,6 +242,14 @@ export function FeatureForm({ v, set }: { v: Feature; set: Setter<Feature> }) {
               {Object.entries(FEATURE_CATEGORIES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
             </select>
           </Field>
+          {v.category === 'feat' && (
+            <Field label="Tipo de dote">
+              <select className="w-full" value={v.featType ?? ''} onChange={e => p('featType', (e.target.value || undefined) as Feature['featType'])}>
+                <option value="">Sin especificar</option>
+                {Object.entries(FEAT_TYPES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+              </select>
+            </Field>
+          )}
           <Field label="Clase / origen"><input className="w-full" value={v.className ?? ''} onChange={e => p('className', e.target.value || undefined)} /></Field>
           <Field label="Subclase"><input className="w-full" value={v.subclass ?? ''} onChange={e => p('subclass', e.target.value || undefined)} /></Field>
           <Field label="Nivel requerido"><input type="number" className="w-full" value={v.levelRequired ?? ''} onChange={e => p('levelRequired', e.target.value ? num(e.target.value) : undefined)} /></Field>

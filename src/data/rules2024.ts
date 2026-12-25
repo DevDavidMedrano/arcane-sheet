@@ -1,5 +1,5 @@
 // Datos de referencia de las reglas 2024 (D&D 5.5e). Nombres en español con el original en inglés.
-import type { Ability, BiName, ClassId, SkillId, SpellSchool, WeaponMastery, FeatureCategory } from '../domain/types'
+import type { Ability, BiName, ClassId, SkillId, SpellSchool, WeaponMastery, FeatureCategory, FeatType } from '../domain/types'
 
 export const ABILITY_NAMES: Record<Ability, { short: string; es: string; en: string }> = {
   str: { short: 'FUE', es: 'Fuerza', en: 'Strength' },
@@ -81,18 +81,57 @@ export const CLASSES: ClassInfo[] = [
 ]
 export const CLASS_BY_ID = Object.fromEntries(CLASSES.map(c => [c.id, c])) as Record<ClassId, ClassInfo>
 
-export interface SpeciesInfo { name: BiName; speed: number; size: string; traits: string }
+/** Subraza 2024 (linaje, legado o ascendencia). speed sustituye la velocidad de la especie si se indica. */
+export interface LineageInfo { name: BiName; traits: string; speed?: number }
+export interface SpeciesInfo { name: BiName; speed: number; size: string; traits: string; lineageLabel?: string; lineages?: LineageInfo[] }
+
+const dragon = (es: string, en: string, dmg: string): LineageInfo =>
+  ({ name: { es: `Dragón ${es}`, en: `${en} Dragon` }, traits: `Aliento y resistencia de ${dmg}.` })
 export const SPECIES: SpeciesInfo[] = [
   { name: { es: 'Aasimar', en: 'Aasimar' }, speed: 30, size: 'Mediano o Pequeño', traits: 'Resistencia celestial (necrótico y radiante), Manos curativas, Portador de luz, Visión en la oscuridad 60 pies, Revelación celestial (nivel 3).' },
-  { name: { es: 'Dracónido', en: 'Dragonborn' }, speed: 30, size: 'Mediano', traits: 'Ascendencia dracónica, Ataque de aliento (sustituye un ataque), Resistencia al daño de tu ascendencia, Visión en la oscuridad 60 pies, Vuelo dracónico (nivel 5).' },
+  { name: { es: 'Dracónido', en: 'Dragonborn' }, speed: 30, size: 'Mediano', traits: 'Ascendencia dracónica, Ataque de aliento (sustituye un ataque), Resistencia al daño de tu ascendencia, Visión en la oscuridad 60 pies, Vuelo dracónico (nivel 5).',
+    lineageLabel: 'Ascendencia dracónica', lineages: [
+      dragon('azul','Blue','relámpago'),
+      dragon('blanco','White','frío'),
+      dragon('de bronce','Bronze','relámpago'),
+      dragon('de cobre','Copper','ácido'),
+      dragon('de latón','Brass','fuego'),
+      dragon('de oro','Gold','fuego'),
+      dragon('de plata','Silver','frío'),
+      dragon('negro','Black','ácido'),
+      dragon('rojo','Red','fuego'),
+      dragon('verde','Green','veneno'),
+    ] },
   { name: { es: 'Enano', en: 'Dwarf' }, speed: 30, size: 'Mediano', traits: 'Visión en la oscuridad 120 pies, Resiliencia enana (resistencia y ventaja contra veneno), Dureza enana (+1 PG por nivel), Afinidad con la piedra (Sentir temblores).' },
-  { name: { es: 'Elfo', en: 'Elf' }, speed: 30, size: 'Mediano', traits: 'Visión en la oscuridad 60 pies, Linaje élfico (Alto elfo, Drow o Elfo silvano), Ascendencia feérica, Sentidos agudos, Trance.' },
-  { name: { es: 'Gnomo', en: 'Gnome' }, speed: 30, size: 'Pequeño', traits: 'Visión en la oscuridad 60 pies, Astucia gnómica (ventaja en salvaciones de INT, SAB y CAR), Linaje gnómico (del bosque o de las rocas).' },
-  { name: { es: 'Goliat', en: 'Goliath' }, speed: 35, size: 'Mediano', traits: 'Ascendencia gigante (Nube, Fuego, Escarcha, Colina, Piedra o Tormenta), Forma grande (nivel 5), Constitución poderosa.' },
+  { name: { es: 'Elfo', en: 'Elf' }, speed: 30, size: 'Mediano', traits: 'Visión en la oscuridad 60 pies, Linaje élfico (Alto elfo, Drow o Elfo silvano), Ascendencia feérica, Sentidos agudos, Trance.',
+    lineageLabel: 'Linaje élfico', lineages: [
+      { name: { es: 'Drow', en: 'Drow' }, traits: 'Visión en la oscuridad 120 pies. Truco Luces danzantes; nivel 3: Fuego feérico; nivel 5: Oscuridad (1/descanso largo sin ranura cada uno).' },
+      { name: { es: 'Alto elfo', en: 'High Elf' }, traits: 'Truco Prestidigitación (puedes cambiarlo por otro truco de Mago tras un descanso largo); nivel 3: Detectar magia; nivel 5: Paso brumoso (1/descanso largo sin ranura cada uno).' },
+      { name: { es: 'Elfo silvano', en: 'Wood Elf' }, speed: 35, traits: 'Velocidad 35 pies. Truco Druidismo; nivel 3: Zancada prodigiosa; nivel 5: Pasar sin rastro (1/descanso largo sin ranura cada uno).' },
+    ] },
+  { name: { es: 'Gnomo', en: 'Gnome' }, speed: 30, size: 'Pequeño', traits: 'Visión en la oscuridad 60 pies, Astucia gnómica (ventaja en salvaciones de INT, SAB y CAR), Linaje gnómico (del bosque o de las rocas).',
+    lineageLabel: 'Linaje gnómico', lineages: [
+      { name: { es: 'Gnomo del bosque', en: 'Forest Gnome' }, traits: 'Truco Ilusión menor. Hablar con los animales siempre preparado; lo lanzas sin ranura tantas veces como tu bonificador de competencia por descanso largo.' },
+      { name: { es: 'Gnomo de las rocas', en: 'Rock Gnome' }, traits: 'Trucos Remendar y Prestidigitación. En 10 minutos creas un pequeño mecanismo de relojería (CA 5, 1 PG) que dura 8 horas; hasta 3 a la vez.' },
+    ] },
+  { name: { es: 'Goliat', en: 'Goliath' }, speed: 35, size: 'Mediano', traits: 'Ascendencia gigante (Nube, Fuego, Escarcha, Colina, Piedra o Tormenta), Forma grande (nivel 5), Constitución poderosa.',
+    lineageLabel: 'Ascendencia gigante', lineages: [
+      { name: { es: 'Gigante de las nubes', en: 'Cloud Giant' }, traits: 'Salto de las nubes: como acción adicional te teletransportas hasta 30 pies. Usos = bonificador de competencia por descanso largo.' },
+      { name: { es: 'Gigante de fuego', en: 'Fire Giant' }, traits: 'Quemadura de fuego: al impactar, +1d10 de daño de fuego. Usos = bonificador de competencia por descanso largo.' },
+      { name: { es: 'Gigante de escarcha', en: 'Frost Giant' }, traits: 'Frío de escarcha: al impactar, +1d6 de frío y −10 pies de velocidad al objetivo. Usos = bonificador de competencia por descanso largo.' },
+      { name: { es: 'Gigante de las colinas', en: 'Hill Giant' }, traits: 'Caída de las colinas: al impactar a una criatura Grande o menor, la derribas. Usos = bonificador de competencia por descanso largo.' },
+      { name: { es: 'Gigante de piedra', en: 'Stone Giant' }, traits: 'Aguante de piedra: con tu reacción reduces el daño recibido en 1d12 + mod. de CON. Usos = bonificador de competencia por descanso largo.' },
+      { name: { es: 'Gigante de las tormentas', en: 'Storm Giant' }, traits: 'Trueno de tormenta: al recibir daño de una criatura a 60 pies, tu reacción le hace 1d8 de trueno. Usos = bonificador de competencia por descanso largo.' },
+    ] },
   { name: { es: 'Mediano', en: 'Halfling' }, speed: 30, size: 'Pequeño', traits: 'Valiente, Agilidad mediana, Suerte (repite 1 natural en pruebas de d20), Sigilo natural.' },
   { name: { es: 'Humano', en: 'Human' }, speed: 30, size: 'Mediano o Pequeño', traits: 'Ingenioso (Inspiración heroica al terminar un descanso largo), Hábil (competencia en una habilidad), Versátil (una dote de origen).' },
   { name: { es: 'Orco', en: 'Orc' }, speed: 30, size: 'Mediano', traits: 'Oleada de adrenalina (Carrera como acción adicional + PG temporales), Visión en la oscuridad 120 pies, Aguante implacable.' },
-  { name: { es: 'Tiflin', en: 'Tiefling' }, speed: 30, size: 'Mediano o Pequeño', traits: 'Visión en la oscuridad 60 pies, Legado infernal (Abisal, Ctónico o Infernal), Presencia sobrenatural (Taumaturgia).' },
+  { name: { es: 'Tiflin', en: 'Tiefling' }, speed: 30, size: 'Mediano o Pequeño', traits: 'Visión en la oscuridad 60 pies, Legado infernal (Abisal, Ctónico o Infernal), Presencia sobrenatural (Taumaturgia).',
+    lineageLabel: 'Legado infernal', lineages: [
+      { name: { es: 'Abisal', en: 'Abyssal' }, traits: 'Resistencia al veneno. Truco Rociada venenosa; nivel 3: Rayo enfermizo; nivel 5: Inmovilizar persona (1/descanso largo sin ranura cada uno).' },
+      { name: { es: 'Ctónico', en: 'Chthonic' }, traits: 'Resistencia necrótica. Truco Toque gélido; nivel 3: Falsa vida; nivel 5: Rayo debilitante (1/descanso largo sin ranura cada uno).' },
+      { name: { es: 'Infernal', en: 'Infernal' }, traits: 'Resistencia al fuego. Truco Descarga de fuego; nivel 3: Reprensión infernal; nivel 5: Oscuridad (1/descanso largo sin ranura cada uno).' },
+    ] },
 ]
 
 export interface BackgroundInfo { name: BiName; abilities: Ability[]; feat: BiName; skills: SkillId[]; tool: string }
@@ -162,3 +201,18 @@ export const DAMAGE_TYPES = [
   'ácido', 'contundente', 'cortante', 'fuego', 'frío', 'fuerza', 'necrótico', 'perforante',
   'psíquico', 'radiante', 'relámpago', 'trueno', 'veneno',
 ]
+
+export const findSpecies = (name: string) => SPECIES.find(x => x.name.es.toLowerCase() === name.trim().toLowerCase())
+export const findLineage = (species: string, lineage: string | undefined) =>
+  lineage ? findSpecies(species)?.lineages?.find(l => l.name.es.toLowerCase() === lineage.trim().toLowerCase()) : undefined
+
+/** "Elfo (Drow)" o solo la especie. */
+export const speciesLabel = (c: { species: string; lineage?: string }) =>
+  c.lineage?.trim() ? `${c.species} (${c.lineage.trim()})` : c.species
+
+export const FEAT_TYPES: Record<FeatType, string> = {
+  origin: 'Dote de origen',
+  general: 'Dote general',
+  fightingStyle: 'Estilo de combate',
+  epicBoon: 'Don épico',
+}

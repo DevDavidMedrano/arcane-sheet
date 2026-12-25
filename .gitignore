@@ -4,4 +4,4 @@ dev-dist
 *.local
 *.tsbuildinfo
 deploy/.env
-data
+/data

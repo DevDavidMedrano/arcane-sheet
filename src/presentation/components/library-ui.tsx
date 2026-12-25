@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { Library } from '../../application/library'
 import { BLANK } from '../../application/library'
-import { FEATURE_CATEGORIES, SCHOOLS, CLASS_BY_ID } from '../../data/rules2024'
+import { FEATURE_CATEGORIES, FEAT_TYPES, SCHOOLS, CLASS_BY_ID } from '../../data/rules2024'
 import { WEAPON_CATEGORY_NAMES } from '../../data/weapons'
 import type { Feature, Item, LibraryKind, LibraryRecord, Spell, Weapon, ClassId } from '../../domain/types'
 import { isValidFormula } from '../../domain/dice'
@@ -30,10 +30,37 @@ export function recordSubtitle(kind: LibraryKind, r: LibraryRecord): string {
   }
   if (kind === 'feature') {
     const f = r as Feature
-    return [FEATURE_CATEGORIES[f.category], f.className, f.levelRequired ? `nivel ${f.levelRequired}` : ''].filter(Boolean).join(' · ')
+    return [f.featType ? FEAT_TYPES[f.featType] : FEATURE_CATEGORIES[f.category], f.className, f.levelRequired ? `nivel ${f.levelRequired}` : ''].filter(Boolean).join(' · ')
   }
   const i = r as Item
   return `${i.category} · ${i.weightLb} lb · ${i.priceGp} po`
+}
+
+/** Filtros rápidos de la lista de rasgos (dotes por tipo, rasgos de clase, especie…). */
+export const FEATURE_FILTERS: { key: string; label: string; test: (f: Feature) => boolean }[] = [
+  { key: 'feat', label: 'Todas las dotes', test: f => f.category === 'feat' },
+  { key: 'origin', label: 'Dotes de origen', test: f => f.featType === 'origin' },
+  { key: 'general', label: 'Dotes generales', test: f => f.featType === 'general' },
+  { key: 'fightingStyle', label: 'Estilos de combate', test: f => f.featType === 'fightingStyle' },
+  { key: 'epicBoon', label: 'Dones épicos', test: f => f.featType === 'epicBoon' },
+  { key: 'class', label: 'Rasgos de clase', test: f => f.category === 'classFeature' || f.category === 'subclassFeature' },
+  { key: 'invocation', label: 'Invocaciones', test: f => f.category === 'invocation' },
+  { key: 'species', label: 'Especie', test: f => f.category === 'species' },
+]
+
+export function FeatureFilterChips({ value, onChange }: { value: string | null; onChange: (k: string | null) => void }) {
+  return (
+    <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      {FEATURE_FILTERS.map(x => (
+        <FilterChip key={x.key} on={value === x.key} onClick={() => onChange(value === x.key ? null : x.key)}>{x.label}</FilterChip>
+      ))}
+    </div>
+  )
+}
+
+export const applyFeatureFilter = (list: LibraryRecord[], key: string | null) => {
+  const t = FEATURE_FILTERS.find(x => x.key === key)?.test
+  return t ? list.filter(r => t(r as Feature)) : list
 }
 
 export function sortRecords(kind: LibraryKind, list: LibraryRecord[]) {
@@ -55,14 +82,16 @@ export function LibraryPicker({ open, onClose, kind, lib, onPick, onCreate, clas
   const [q, setQ] = useState('')
   const [onlyMine, setOnlyMine] = useState(true)
   const [level, setLevel] = useState<number | null>(null)
+  const [featFilter, setFeatFilter] = useState<string | null>(null)
   const list = useMemo(() => {
     let all = [...(lib[kind] as Map<string, LibraryRecord>).values()].filter(r => matches(r, q))
     if (kind === 'spell') {
       if (onlyMine && classFilter?.length) all = all.filter(r => (r as Spell).classes.some(k => classFilter.includes(k)))
       if (level !== null) all = all.filter(r => (r as Spell).level === level)
     }
+    if (kind === 'feature') all = applyFeatureFilter(all, featFilter)
     return sortRecords(kind, all)
-  }, [lib, kind, q, onlyMine, classFilter, level])
+  }, [lib, kind, q, onlyMine, classFilter, level, featFilter])
 
   return (
     <Sheet open={open} onClose={onClose} title={`Añadir ${KIND_LABEL[kind].one}`}>
@@ -80,6 +109,7 @@ export function LibraryPicker({ open, onClose, kind, lib, onPick, onCreate, clas
             ))}
           </div>
         )}
+        {kind === 'feature' && <FeatureFilterChips value={featFilter} onChange={setFeatFilter} />}
         <button className="btn-ghost w-full" onClick={onCreate}><Plus size={18} /> Crear {KIND_LABEL[kind].one} propio (homebrew)</button>
         <ul className="divide-y divide-gold/25">
           {list.map(r => {

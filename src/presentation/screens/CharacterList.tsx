@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Archive, ArchiveRestore, BookOpen, Copy, MoreVertical, Plus, Settings, Trash2, Users } from 'lucide-react'
 import { createCharacter, duplicate, removeCharacter, saveCharacter, useCharacters } from '../../application/characters'
-import { CLASS_BY_ID } from '../../data/rules2024'
+import { CLASS_BY_ID, speciesLabel } from '../../data/rules2024'
 import { totalLevel } from '../../domain/rules'
 import type { Character } from '../../domain/types'
 import { Confirm, Empty } from '../components/ui'
@@ -89,7 +89,7 @@ export function CharacterList() {
                 <div className="min-w-0">
                   <p className="truncate font-serif text-lg font-bold leading-tight">{c.name}</p>
                   <p className="truncate text-sm text-ink-soft">
-                    {[c.species, classSummary(c)].filter(Boolean).join(' · ')}
+                    {[speciesLabel(c), classSummary(c)].filter(Boolean).join(' · ')}
                   </p>
                   <p className="truncate text-xs text-ink-soft">
                     Nivel {totalLevel(c)}{c.campaign ? ` · ${c.campaign}` : ''} · PG {c.hp.current}/{c.hp.max}

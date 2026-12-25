@@ -1,5 +1,6 @@
 // Rasgos, dotes e invocaciones (reglas 2024). Resúmenes en español.
 import type { Feature, Item } from '../domain/types'
+import { FEATS } from './feats'
 
 type F = Omit<Feature, 'source' | 'edition'> & { source?: string }
 const f = (x: F): Feature => ({ source: 'PHB 2024', edition: '2024', ...x })
@@ -66,27 +67,27 @@ export const FEATURES: Feature[] = [
     description: 'Cuando impactas a una criatura Grande o menor con ese truco, puedes empujarla hasta 10 pies en línea recta alejándola de ti.' }),
 
   // ----- Dotes de origen -----
-  f({ id: 'srd-feat-alert', name: { es: 'Alerta', en: 'Alert' }, category: 'feat', prerequisites: 'Dote de origen', source: 'SRD 5.2',
+  f({ id: 'srd-feat-alert', name: { es: 'Alerta', en: 'Alert' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen', source: 'SRD 5.2',
     description: 'Sumas tu bonificador de competencia a la iniciativa. Justo después de tirar iniciativa puedes intercambiarla con un aliado voluntario (ninguno Incapacitado).' }),
-  f({ id: 'srd-feat-lucky', name: { es: 'Afortunado', en: 'Lucky' }, category: 'feat', prerequisites: 'Dote de origen', usesFormula: 'prof', recovery: 'long', source: 'PHB 2024',
+  f({ id: 'srd-feat-lucky', name: { es: 'Afortunado', en: 'Lucky' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen', usesFormula: 'prof', recovery: 'long', source: 'PHB 2024',
     description: 'Tienes puntos de Suerte iguales a tu bonificador de competencia. Gasta uno para tener ventaja en una prueba de d20, o para imponer desventaja a una tirada de ataque contra ti.' }),
-  f({ id: 'srd-feat-tough', name: { es: 'Duro', en: 'Tough' }, category: 'feat', prerequisites: 'Dote de origen', source: 'PHB 2024',
+  f({ id: 'srd-feat-tough', name: { es: 'Duro', en: 'Tough' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen', source: 'PHB 2024',
     description: 'Tu máximo de Puntos de Golpe aumenta en el doble de tu nivel de personaje al obtener la dote, y en 2 más cada vez que subas de nivel.' }),
-  f({ id: 'srd-feat-magic-initiate', name: { es: 'Iniciado en la Magia', en: 'Magic Initiate' }, category: 'feat', prerequisites: 'Dote de origen', usesMax: 1, recovery: 'long', source: 'SRD 5.2',
+  f({ id: 'srd-feat-magic-initiate', name: { es: 'Iniciado en la Magia', en: 'Magic Initiate' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen', usesMax: 1, recovery: 'long', source: 'SRD 5.2',
     description: 'Elige Clérigo, Druida o Mago. Aprendes dos trucos y un conjuro de nivel 1 de esa lista; puedes lanzar el de nivel 1 una vez sin ranura por descanso largo, y también con tus ranuras.' }),
-  f({ id: 'srd-feat-skilled', name: { es: 'Habilidoso', en: 'Skilled' }, category: 'feat', prerequisites: 'Dote de origen', source: 'SRD 5.2',
+  f({ id: 'srd-feat-skilled', name: { es: 'Habilidoso', en: 'Skilled' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen', source: 'SRD 5.2',
     description: 'Obtienes competencia en cualquier combinación de tres habilidades o herramientas. Puedes elegirla varias veces.' }),
-  f({ id: 'srd-feat-savage-attacker', name: { es: 'Atacante Salvaje', en: 'Savage Attacker' }, category: 'feat', prerequisites: 'Dote de origen', source: 'SRD 5.2',
+  f({ id: 'srd-feat-savage-attacker', name: { es: 'Atacante Salvaje', en: 'Savage Attacker' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen', source: 'SRD 5.2',
     description: 'Una vez por turno, al impactar con un arma, puedes tirar dos veces los dados de daño del arma y usar cualquiera de los resultados.' }),
-  f({ id: 'phb-feat-healer', name: { es: 'Sanador', en: 'Healer' }, category: 'feat', prerequisites: 'Dote de origen',
+  f({ id: 'phb-feat-healer', name: { es: 'Sanador', en: 'Healer' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen',
     description: 'Con la acción de Utilizar un objeto y un botiquín, una criatura puede gastar un Dado de Golpe y recuperar PG (sumando tu bonificador de competencia). Al tirar dados para curar con un conjuro o esta dote, repites los 1.' }),
-  f({ id: 'phb-feat-tavern-brawler', name: { es: 'Camorrista', en: 'Tavern Brawler' }, category: 'feat', prerequisites: 'Dote de origen',
+  f({ id: 'phb-feat-tavern-brawler', name: { es: 'Camorrista', en: 'Tavern Brawler' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen',
     description: 'Tus impactos sin armas hacen 1d4 + mod. de Fuerza; repites los 1 de daño; tienes competencia con armas improvisadas; una vez por turno, al impactar sin armas puedes empujar 5 pies.' }),
-  f({ id: 'phb-feat-crafter', name: { es: 'Artífice', en: 'Crafter' }, category: 'feat', prerequisites: 'Dote de origen',
+  f({ id: 'phb-feat-crafter', name: { es: 'Artífice', en: 'Crafter' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen',
     description: 'Competencia con tres herramientas de artesano, 20 % de descuento en objetos no mágicos y puedes fabricar ciertos objetos al terminar un descanso largo.' }),
-  f({ id: 'phb-feat-musician', name: { es: 'Músico', en: 'Musician' }, category: 'feat', prerequisites: 'Dote de origen',
+  f({ id: 'phb-feat-musician', name: { es: 'Músico', en: 'Musician' }, category: 'feat', featType: 'origin', prerequisites: 'Dote de origen',
     description: 'Competencia con tres instrumentos. Al terminar un descanso corto o largo, puedes tocar y dar Inspiración heroica a tantos aliados como tu bonificador de competencia.' }),
-  f({ id: 'srd-feat-war-caster', name: { es: 'Lanzador de Guerra', en: 'War Caster' }, category: 'feat', prerequisites: 'Nivel 4+, rasgo de Lanzamiento de conjuros o Magia de pacto', source: 'PHB 2024',
+  f({ id: 'srd-feat-war-caster', name: { es: 'Lanzador de Guerra', en: 'War Caster' }, category: 'feat', featType: 'general', levelRequired: 4, prerequisites: 'Nivel 4+, rasgo de Lanzamiento de conjuros o Magia de pacto', source: 'PHB 2024',
     description: '+1 a INT, SAB o CAR. Ventaja en salvaciones de Constitución para mantener la concentración. Puedes lanzar un conjuro como ataque de oportunidad. Puedes realizar componentes somáticos con las manos ocupadas.' }),
 
   // ----- Especie -----
@@ -98,6 +99,9 @@ export const FEATURES: Feature[] = [
     description: 'Obtienes una dote de origen de tu elección.' }),
   f({ id: 'phb-sp-relentless', name: { es: 'Aguante Implacable', en: 'Relentless Endurance' }, category: 'species', className: 'Orco', usesMax: 1, recovery: 'long',
     description: 'Cuando quedas a 0 PG sin morir en el acto, puedes pasar a 1 PG. Una vez por descanso largo.' }),
+
+  // ----- Dotes generales, estilos de combate y dones épicos -----
+  ...FEATS,
 ]
 
 export const ITEMS: Item[] = [

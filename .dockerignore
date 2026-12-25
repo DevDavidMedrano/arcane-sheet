@@ -4,5 +4,5 @@ dev-dist
 .git
 .github
 deploy/.env
-data
+/data
 *.tsbuildinfo

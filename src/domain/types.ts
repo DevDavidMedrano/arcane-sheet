@@ -87,12 +87,16 @@ export interface Weapon extends SourceInfo {
 export type FeatureCategory =
   | 'classFeature' | 'subclassFeature' | 'invocation' | 'feat' | 'species' | 'background' | 'other'
 
+/** Tipo de dote 2024: de origen (nivel 1), general (4+), estilo de combate o don épico (19+). */
+export type FeatType = 'origin' | 'general' | 'fightingStyle' | 'epicBoon'
+
 export type Recovery = 'none' | 'short' | 'long' | 'dawn' | 'manual'
 
 export interface Feature extends SourceInfo {
   id: string
   name: BiName
   category: FeatureCategory
+  featType?: FeatType
   className?: string
   subclass?: string
   levelRequired?: number
@@ -234,6 +238,8 @@ export interface Character {
   campaign?: string
   edition: Edition
   species: string
+  /** Subraza 2024: linaje, legado o ascendencia de la especie (p. ej. "Drow"). */
+  lineage?: string
   background: string
   alignment?: string
   classes: CharacterClass[]

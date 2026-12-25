@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Pencil, Plus, ScrollText, Trash2 } from 'lucide-react'
 import { useSheet } from '../../context'
 import { diffOverride, resolveFeature, saveLibraryRecord } from '../../../application/library'
-import { FEATURE_CATEGORIES } from '../../../data/rules2024'
+import { FEATURE_CATEGORIES, FEAT_TYPES } from '../../../data/rules2024'
 import { featureMaxUses } from '../../../domain/rules'
 import type { CharacterFeature, Feature, FeatureCategory } from '../../../domain/types'
 import { uid } from '../../../domain/factory'
@@ -107,7 +107,7 @@ function FeatureDetail({ cf, f, onClose }: { cf: CharacterFeature; f: Feature; o
   const max = featureMaxUses(c, f)
   return (
     <Sheet open onClose={onClose} title={<Name n={f.name} />}>
-      <p className="mb-3 text-sm italic text-ink-soft">{[FEATURE_CATEGORIES[f.category], f.className, f.subclass].filter(Boolean).join(' · ')}</p>
+      <p className="mb-3 text-sm italic text-ink-soft">{[f.featType ? FEAT_TYPES[f.featType] : FEATURE_CATEGORIES[f.category], f.className, f.subclass].filter(Boolean).join(' · ')}</p>
       {(max || f.counter) ? (
         <div className="mb-4 flex items-center justify-between rounded-lg border border-gold/50 bg-white/50 p-3">
           <span className="text-sm font-semibold">{f.counter ? 'Contador' : `Usos (${Math.max(0, (max ?? 0) - cf.used)}/${max})`}</span>

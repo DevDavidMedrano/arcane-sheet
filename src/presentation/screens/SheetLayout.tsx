@@ -8,6 +8,7 @@ import { Portrait } from '../components/Portrait'
 import { Sheet, Empty } from '../components/ui'
 import { DiceFab } from '../components/DiceFab'
 import { classSummary } from './CharacterList'
+import { speciesLabel } from '../../data/rules2024'
 import { totalLevel, fmtMod, prof } from '../../domain/rules'
 import type { Character } from '../../domain/types'
 
@@ -93,7 +94,7 @@ export function SheetLayout() {
 }
 
 function SheetHeader({ c, onSwitch }: { c: Character; onSwitch: () => void }) {
-  const sub = [c.species, classSummary(c)].filter(Boolean).join(' · ')
+  const sub = [speciesLabel(c), classSummary(c)].filter(Boolean).join(' · ')
   const subclasses = c.classes.map(k => k.subclass).filter(Boolean).join(' / ')
   return (
     <header className="pt-safe sticky top-0 z-30 bg-charcoal text-parchment shadow-md">

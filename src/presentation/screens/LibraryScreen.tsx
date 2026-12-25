@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 import { Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { deleteLibraryRecord, saveLibraryRecord, useLibrary } from '../../application/library'
 import { notify } from '../../application/toast'
-import { ABILITY_NAMES, CLASS_BY_ID, FEATURE_CATEGORIES, MASTERIES, SCHOOLS } from '../../data/rules2024'
+import { ABILITY_NAMES, CLASS_BY_ID, FEATURE_CATEGORIES, FEAT_TYPES, MASTERIES, SCHOOLS } from '../../data/rules2024'
 import { WEAPON_CATEGORY_NAMES } from '../../data/weapons'
 import type { Feature, Item, LibraryKind, LibraryRecord, Spell, Weapon } from '../../domain/types'
 import { Confirm, FilterChip, KV, Name, Prose, SearchBox, Sheet } from '../components/ui'
-import { KIND_LABEL, RecordEditor, matches, recordSubtitle, sortRecords } from '../components/library-ui'
+import { FeatureFilterChips, KIND_LABEL, RecordEditor, applyFeatureFilter, matches, recordSubtitle, sortRecords } from '../components/library-ui'
 import { TopBar } from './CharacterList'
 import { useCharacters } from '../../application/characters'
 
@@ -19,6 +19,7 @@ export function LibraryScreen() {
   const [q, setQ] = useState('')
   const [onlyCustom, setOnlyCustom] = useState(false)
   const [level, setLevel] = useState<number | null>(null)
+  const [featFilter, setFeatFilter] = useState<string | null>(null)
   const [detail, setDetail] = useState<LibraryRecord | null>(null)
   const [editing, setEditing] = useState<{ record?: LibraryRecord } | null>(null)
   const [toDelete, setToDelete] = useState<LibraryRecord | null>(null)
@@ -27,8 +28,9 @@ export function LibraryScreen() {
     let all = [...(lib[kind] as Map<string, LibraryRecord>).values()].filter(r => matches(r, q))
     if (onlyCustom) all = all.filter(r => lib.custom.has(r.id))
     if (kind === 'spell' && level !== null) all = all.filter(r => (r as Spell).level === level)
+    if (kind === 'feature') all = applyFeatureFilter(all, featFilter)
     return sortRecords(kind, all)
-  }, [lib, kind, q, onlyCustom, level])
+  }, [lib, kind, q, onlyCustom, level, featFilter])
 
   const usage = (id: string) => (chars ?? []).filter(c =>
     [...c.spells, ...c.weapons, ...c.features, ...c.items].some(a => a.libraryId === id)).length
@@ -55,6 +57,7 @@ export function LibraryScreen() {
             <FilterChip key={i} on={level === i} onClick={() => setLevel(level === i ? null : i)}>{i === 0 ? 'Trucos' : `Nv ${i}`}</FilterChip>
           ))}
         </div>
+        {kind === 'feature' && <FeatureFilterChips value={featFilter} onChange={setFeatFilter} />}
         <p className="text-xs text-ink-soft">{list.length} registros · El catálogo base es de solo lectura; duplícalo para crear tu versión.</p>
         <ul className="card divide-y divide-gold/25">
           {list.map(r => (
@@ -161,6 +164,7 @@ export function RecordView({ kind, r }: { kind: LibraryKind; r: LibraryRecord })
       <>
         <dl className="mb-4">
           <KV k="Categoría" v={FEATURE_CATEGORIES[f.category]} />
+          <KV k="Tipo de dote" v={f.featType && FEAT_TYPES[f.featType]} />
           <KV k="Clase / origen" v={f.className} />
           <KV k="Subclase" v={f.subclass} />
           <KV k="Nivel" v={f.levelRequired} />

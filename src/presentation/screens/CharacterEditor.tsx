@@ -1,7 +1,7 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ImagePlus, Plus, Trash2, Wand2 } from 'lucide-react'
 import { saveCharacter, useCharacter } from '../../application/characters'
-import { ABILITY_NAMES, ALIGNMENTS, BACKGROUNDS, CLASSES, CLASS_BY_ID, SKILLS, SPECIES } from '../../data/rules2024'
+import { ABILITY_NAMES, ALIGNMENTS, BACKGROUNDS, CLASSES, CLASS_BY_ID, SKILLS, SPECIES, findLineage, findSpecies } from '../../data/rules2024'
 import { abilityMod, fmtMod, proficiencyBonus, recalcSlots, totalLevel, CASTER_INFO } from '../../domain/rules'
 import { ABILITIES, type Ability, type Character, type CharacterClass, type ClassId, type Edition, type ProficiencyLevel } from '../../domain/types'
 import { notify } from '../../application/toast'
@@ -117,9 +117,15 @@ function Identity({ c, p }: { c: Character; p: P }) {
           </select>
         </Field>
         <Field label="Especie">
-          <input className="w-full" list="species-list" value={c.species} onChange={e => p('species', e.target.value)} />
+          <input className="w-full" list="species-list" value={c.species} onChange={e => {
+            const v = e.target.value
+            p('species', v)
+            // La subraza elegida de la lista ya no aplica si cambia la especie.
+            if (c.lineage && findSpecies(c.species)?.lineages?.some(l => l.name.es === c.lineage)) p('lineage', undefined)
+          }} />
           <datalist id="species-list">{SPECIES.map(s => <option key={s.name.es} value={s.name.es}>{s.name.en}</option>)}</datalist>
         </Field>
+        <LineageField c={c} p={p} />
         <Field label="Trasfondo">
           <input className="w-full" list="bg-list" value={c.background} onChange={e => p('background', e.target.value)} />
           <datalist id="bg-list">{BACKGROUNDS.map(s => <option key={s.name.es} value={s.name.es}>{s.name.en}</option>)}</datalist>
@@ -131,15 +137,46 @@ function Identity({ c, p }: { c: Character; p: P }) {
         <Field label="Experiencia (PX)"><input type="number" min={0} className="w-full" value={c.xp} onChange={e => p('xp', Number(e.target.value) || 0)} /></Field>
       </div>
       <Field label="Idiomas"><input className="w-full" value={c.languages} onChange={e => p('languages', e.target.value)} /></Field>
-      <SpeciesHint name={c.species} />
+      <SpeciesHint c={c} />
     </Section>
   )
 }
 
-function SpeciesHint({ name }: { name: string }) {
-  const s = SPECIES.find(x => x.name.es.toLowerCase() === name.trim().toLowerCase())
+/** Subraza 2024: lista de la especie elegida, o texto libre para especies homebrew. */
+function LineageField({ c, p }: { c: Character; p: P }) {
+  const s = findSpecies(c.species)
+  if (s && !s.lineages) return null
+  const label = s?.lineageLabel ?? 'Subraza / linaje'
+  if (s?.lineages) {
+    const known = !c.lineage || s.lineages.some(l => l.name.es === c.lineage)
+    return (
+      <Field label={label}>
+        <select className="w-full" value={known ? c.lineage ?? '' : '__other'} onChange={e => p('lineage', e.target.value === '__other' ? c.lineage || ' ' : e.target.value || undefined)}>
+          <option value="">Elegir…</option>
+          {s.lineages.map(l => <option key={l.name.es} value={l.name.es}>{l.name.es}{l.name.en ? ` (${l.name.en})` : ''}</option>)}
+          <option value="__other">Otra (homebrew)…</option>
+        </select>
+        {!known && <input className="mt-2 w-full" value={c.lineage?.trim() ?? ''} onChange={e => p('lineage', e.target.value || undefined)} placeholder="Nombre de la subraza" />}
+      </Field>
+    )
+  }
+  return (
+    <Field label={label}>
+      <input className="w-full" value={c.lineage ?? ''} onChange={e => p('lineage', e.target.value || undefined)} placeholder="Opcional" />
+    </Field>
+  )
+}
+
+function SpeciesHint({ c }: { c: Character }) {
+  const s = findSpecies(c.species)
   if (!s) return null
-  return <p className="rounded-lg bg-gold/10 p-3 text-sm"><b>{s.name.es} ({s.name.en})</b> · {s.size} · {s.speed} pies. {s.traits}</p>
+  const l = findLineage(c.species, c.lineage)
+  return (
+    <div className="space-y-1 rounded-lg bg-gold/10 p-3 text-sm">
+      <p><b>{s.name.es} ({s.name.en})</b> · {s.size} · {l?.speed ?? s.speed} pies. {s.traits}</p>
+      {l && <p><b>{s.lineageLabel}: {l.name.es}{l.name.en ? ` (${l.name.en})` : ''}</b>. {l.traits}</p>}
+    </div>
+  )
 }
 
 function Classes({ c, setC }: { c: Character; setC: SetC }) {
@@ -257,7 +294,8 @@ function Proficiencies({ c, p, setC, lvl }: { c: Character; p: P; setC: SetC; lv
 }
 
 function Combat({ c, p, setC }: { c: Character; p: P; setC: SetC }) {
-  const sp = SPECIES.find(x => x.name.es.toLowerCase() === c.species.trim().toLowerCase())
+  const sp = findSpecies(c.species)
+  const spSpeed = findLineage(c.species, c.lineage)?.speed ?? sp?.speed
   const suggestedHp = suggestHp(c)
   return (
     <Section title="Combate">
@@ -271,7 +309,7 @@ function Combat({ c, p, setC }: { c: Character; p: P; setC: SetC }) {
         {suggestedHp !== undefined && suggestedHp !== c.hp.max && (
           <button type="button" className="chip min-h-8" onClick={() => setC(x => ({ ...x, hp: { ...x.hp, max: suggestedHp } }))}><Wand2 size={12} />PG medios sugeridos: {suggestedHp}</button>
         )}
-        {sp && sp.speed !== c.speed && <button type="button" className="chip min-h-8" onClick={() => p('speed', sp.speed)}><Wand2 size={12} />Velocidad de {sp.name.es}: {sp.speed}</button>}
+        {sp && spSpeed !== undefined && spSpeed !== c.speed && <button type="button" className="chip min-h-8" onClick={() => p('speed', spSpeed)}><Wand2 size={12} />Velocidad de {sp.name.es}: {spSpeed}</button>}
         <button type="button" className="chip min-h-8" onClick={() => p('ac', 10 + abilityMod(c.abilities.dex))}><Wand2 size={12} />CA sin armadura: {10 + abilityMod(c.abilities.dex)}</button>
       </div>
       <Field label="Atributo de lanzamiento de conjuros">

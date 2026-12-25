@@ -38,6 +38,11 @@ Estado y decisiones del proyecto. Léelo junto con `AGENTS.md` antes de tocar na
   solo en la red de casa (http://192.168.1.27). Falta confirmar que el módem no
   está detrás de CGNAT. En modo servidor no se crea el Eduard de ejemplo: el usuario debe exportar su Eduard desde GitHub Pages e importarlo.
 
+- **2026-12-24 — Dotes y subrazas.** A petición del usuario: las 75 dotes del PHB 2024 (`src/data/feats.ts` + las de
+  origen en `features.ts`, campo `featType`, filtros por tipo en la biblioteca) y subrazas (`Character.lineage`,
+  `SpeciesInfo.lineages` en `rules2024.ts`; se muestran como «Elfo (Drow)»). Las dotes no aplican sus efectos solas:
+  son registros asignables, como los demás rasgos.
+
 ## Estado (2026-12-04)
 
 - Hecho: Fase 1 completa y gran parte de la Fase 2 de la guía (PG, ranuras normales y de pacto,

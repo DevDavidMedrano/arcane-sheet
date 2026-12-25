@@ -26,7 +26,7 @@ Hay dos formas de usarla:
 ## Qué incluye
 
 - **Mis personajes**: crear, editar, duplicar, archivar y eliminar (con confirmación). Retrato,
-  campaña, especie, trasfondo, multiclase con subclases, PX, idiomas.
+  campaña, especie con subraza 2024 (linaje élfico/gnómico, legado infernal, ascendencia gigante o dracónica), trasfondo, multiclase con subclases, PX, idiomas.
 - **Resumen**: PG actuales/máximos/temporales con daño/curación, salvaciones contra la muerte,
   CA, iniciativa, velocidad, competencia, inspiración heroica, 6 atributos, salvaciones,
   18 habilidades y pasivas (todo se tira tocando), acciones rápidas, condiciones y agotamiento 2024,
@@ -39,7 +39,8 @@ Hay dos formas de usarla:
 - **Habilidades**: rasgos de clase/subclase, invocaciones, dotes, especie; usos con recuperación
   por descanso, contadores homebrew.
 - **Más**: inventario con peso y monedas, familiar, notas.
-- **Biblioteca**: catálogo base (~60 hechizos, 38 armas, rasgos, dotes, objetos) + registros propios.
+- **Biblioteca**: catálogo base (~78 hechizos, 38 armas, rasgos, las 75 dotes del PHB 2024 —origen, generales,
+  estilos de combate y dones épicos— con filtros por tipo, objetos) + registros propios.
   Las asignaciones guardan solo los cambios del personaje (*override*), así editar un hechizo de un
   personaje no afecta a otros.
 - **Dados**: botón flotante, ventaja/desventaja, fórmulas (`2d6+3`, sin ejecutar código) e historial por personaje.
